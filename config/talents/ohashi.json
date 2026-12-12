@@ -1,0 +1,66 @@
+{
+  "id": "ohashi",
+  "app_name": "はっすんレーダー",
+  "display_name": "大橋和也",
+  "nickname": "はっすん",
+  "group": "なにわ男子",
+  "keywords_self": ["大橋和也", "大橋 和也", "はっすん"],
+  "keywords_group": ["なにわ男子", "Naniwa Danshi", "NANIWA DANSHI"],
+  "starto": {
+    "self_artist_code": "137",
+    "group_artist_code": "56"
+  },
+  "sources": [
+    {
+      "id": "starto_news",
+      "type": "starto_news",
+      "name": "STARTO ENTERTAINMENT 公式ニュース",
+      "reliability": "official",
+      "artist_code": "56",
+      "fetch_detail": true
+    },
+    {
+      "id": "starto_media",
+      "type": "starto_media",
+      "name": "STARTO ENTERTAINMENT 公式スケジュール",
+      "reliability": "official",
+      "artist_code": "56",
+      "months_ahead": 2
+    },
+    {
+      "id": "starto_live",
+      "type": "starto_live",
+      "name": "STARTO ENTERTAINMENT 公演情報",
+      "reliability": "official",
+      "artist_code": "56",
+      "fetch_detail": true
+    },
+    {
+      "id": "youtube_naniwa",
+      "type": "youtube",
+      "name": "なにわ男子 公式YouTube",
+      "reliability": "official",
+      "channel_id": "UCDtVdj7sm41Ysg3XSiSUH3w"
+    },
+    {
+      "id": "gnews_self",
+      "type": "google_news",
+      "name": "Googleニュース（大橋和也）",
+      "reliability": "press",
+      "query": "\"大橋和也\" when:14d"
+    },
+    {
+      "id": "gnews_apply",
+      "type": "google_news",
+      "name": "Googleニュース（なにわ男子 応募・キャンペーン）",
+      "reliability": "press",
+      "query": "\"なにわ男子\" (キャンペーン OR プレゼント OR 観覧 OR 応募 OR 先行 OR コラボ) when:14d"
+    }
+  ],
+  "notify": {
+    "min_importance": 4,
+    "reminder_hours": [72, 24, 3],
+    "max_push_per_day": 6,
+    "monthly_push_limit": 180
+  }
+}

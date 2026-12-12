@@ -1,0 +1,127 @@
+{
+ "app_name": "はっすんレーダー",
+ "talent": {
+  "id": "ohashi",
+  "display_name": "大橋和也",
+  "nickname": "はっすん",
+  "group": "なにわ男子"
+ },
+ "generated_at": "2026-12-12T12:49:52+09:00",
+ "sources": [
+  {
+   "id": "starto_news",
+   "name": "STARTO ENTERTAINMENT 公式ニュース",
+   "reliability": "official",
+   "ok": true,
+   "count": 10,
+   "fetched": 10,
+   "elapsed_sec": 1.0
+  },
+  {
+   "id": "starto_media",
+   "name": "STARTO ENTERTAINMENT 公式スケジュール",
+   "reliability": "official",
+   "ok": true,
+   "count": 51,
+   "fetched": 51,
+   "elapsed_sec": 12.3
+  },
+  {
+   "id": "starto_live",
+   "name": "STARTO ENTERTAINMENT 公演情報",
+   "reliability": "official",
+   "ok": true,
+   "count": 2,
+   "fetched": 2,
+   "elapsed_sec": 8.0
+  },
+  {
+   "id": "youtube_naniwa",
+   "name": "なにわ男子 公式YouTube",
+   "reliability": "official",
+   "ok": true,
+   "count": 15,
+   "fetched": 15,
+   "elapsed_sec": 0.2
+  },
+  {
+   "id": "gnews_self",
+   "name": "Googleニュース（大橋和也）",
+   "reliability": "press",
+   "ok": true,
+   "count": 56,
+   "fetched": 100,
+   "elapsed_sec": 0.6
+  },
+  {
+   "id": "gnews_apply",
+   "name": "Googleニュース（なにわ男子 応募・キャンペーン）",
+   "reliability": "press",
+   "ok": true,
+   "count": 18,
+   "fetched": 41,
+   "elapsed_sec": 1.5
+  }
+ ],
+ "categories": {
+  "ticket": "チケット",
+  "apply": "応募・観覧募集",
+  "campaign": "キャンペーン・CM",
+  "live": "ライブ",
+  "stage": "舞台",
+  "movie": "映画",
+  "event": "イベント",
+  "tv": "テレビ",
+  "radio": "ラジオ",
+  "magazine": "雑誌",
+  "web": "WEB",
+  "release": "リリース",
+  "goods": "グッズ",
+  "youtube": "YouTube",
+  "stream": "配信",
+  "fanclub": "ファンクラブ",
+  "news": "ニュース",
+  "other": "その他"
+ },
+ "reliability_labels": {
+  "official": "公式",
+  "press": "報道",
+  "unverified": "未確認"
+ },
+ "counts": {
+  "total": 156,
+  "new": 1
+ },
+ "unavailable_sources": [
+  {
+   "name": "X（旧Twitter）",
+   "reason": "無料で使える公式APIが実質なく、ログインなしの自動取得は利用規約で禁止",
+   "alternative": "公式アカウントの通知をONにする／気になる投稿をアプリの「手動追加」で登録"
+  },
+  {
+   "name": "Instagram",
+   "reason": "公式APIは自分のビジネスアカウント用のみ。他人の投稿の自動取得は規約違反",
+   "alternative": "アプリの通知機能／手動追加"
+  },
+  {
+   "name": "TikTok",
+   "reason": "研究用API以外に公開APIがなく、自動取得は規約違反",
+   "alternative": "アプリの通知機能／手動追加"
+  },
+  {
+   "name": "ファンクラブ（FAMILY CLUB）",
+   "reason": "会員ログインが必要。アクセス制限の回避・ログイン情報の預かりはしない方針",
+   "alternative": "FCからのお知らせメールを自分で確認（第5段階でメール転送による取り込みを検討）"
+  },
+  {
+   "name": "テレビ番組表サイト",
+   "reason": "多くが自動取得を規約で禁止。公式スケジュールで代替",
+   "alternative": "STARTO公式スケジュール（TV・ラジオ・雑誌）を取得済み"
+  },
+  {
+   "name": "レーベル公式（STORM LABELS）",
+   "reason": "現在の開発環境からは未接続（今後追加予定）",
+   "alternative": "STARTO公式のリリース情報で代替"
+  }
+ ]
+}

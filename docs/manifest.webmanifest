@@ -1,0 +1,16 @@
+{
+  "name": "はっすんレーダー",
+  "short_name": "はっすんレーダー",
+  "description": "大橋和也さん・なにわ男子の公式情報と応募締切をまとめる非公式ファンツール",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#1f2a44",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

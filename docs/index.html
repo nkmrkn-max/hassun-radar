@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>はっすんレーダー</title>
+  <meta name="description" content="大橋和也さん・なにわ男子の公式情報、出演予定、応募締切をまとめて確認できる非公式ファンツール">
+  <meta name="theme-color" content="#1f2a44">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top__row">
+      <h1 class="top__title">はっすんレーダー</h1>
+      <button id="reload" class="icon-btn" aria-label="再読み込み" title="再読み込み">↻</button>
+    </div>
+    <p class="top__sub"><span id="updated">読み込み中…</span></p>
+  </header>
+
+  <main id="main">
+    <section id="view-new" class="view" data-view="new">
+      <div class="toolbar">
+        <input id="q" type="search" placeholder="キーワードで絞り込み" aria-label="キーワード検索">
+        <div class="chips" id="chips"></div>
+      </div>
+      <ul class="list" id="list-new"></ul>
+    </section>
+
+    <section id="view-schedule" class="view" data-view="schedule" hidden>
+      <div class="toolbar">
+        <div class="chips" id="chips-schedule"></div>
+      </div>
+      <div id="list-schedule"></div>
+    </section>
+
+    <section id="view-deadline" class="view" data-view="deadline" hidden>
+      <div class="toolbar">
+        <label class="switch"><input type="checkbox" id="hide-done"> 申込済み・見送りを隠す</label>
+        <button class="btn btn--small" id="open-add">＋ 手動で追加</button>
+      </div>
+      <ul class="list" id="list-deadline"></ul>
+    </section>
+
+    <section id="view-status" class="view" data-view="status" hidden>
+      <h2 class="h2">情報源の状態</h2>
+      <ul class="status" id="sources"></ul>
+      <h2 class="h2">自動取得していない情報源</h2>
+      <ul class="status" id="unavailable"></ul>
+      <h2 class="h2">最近のエラー</h2>
+      <ul class="status" id="errors"></ul>
+      <h2 class="h2">このアプリについて</h2>
+      <p class="note">
+        大橋和也さん・なにわ男子の情報を公開情報から自動で集める<strong>非公式</strong>ファンツールです。
+        「公式」は事務所・公式チャンネルの情報、「報道」はニュース記事、「未確認」は手動追加などの裏付けのない情報です。
+        日時は自動抽出のため、<strong>申し込み前に必ず情報元で確認してください</strong>。
+        申込状態や手動追加した情報はこの端末の中だけに保存され、外部には送信されません。
+      </p>
+    </section>
+  </main>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab is-active" data-tab="new" role="tab">🆕<span>新着</span></button>
+    <button class="tab" data-tab="schedule" role="tab">📅<span>予定</span></button>
+    <button class="tab" data-tab="deadline" role="tab">⏰<span>締切</span><b id="badge-deadline" class="tab__badge" hidden></b></button>
+    <button class="tab" data-tab="status" role="tab">⚙️<span>状態</span></button>
+  </nav>
+
+  <dialog id="add-dialog">
+    <form method="dialog" id="add-form">
+      <h2 class="h2">手動で追加</h2>
+      <p class="note">SNSで見つけた応募情報などを登録できます（この端末にのみ保存・「未確認」扱い）。</p>
+      <label>タイトル<input name="title" required maxlength="120"></label>
+      <label>URL<input name="url" type="url" placeholder="https://"></label>
+      <label>カテゴリ<select name="category"></select></label>
+      <label>受付開始<input name="start" type="datetime-local"></label>
+      <label>締切<input name="end" type="datetime-local"></label>
+      <label>メモ<input name="memo" maxlength="200"></label>
+      <div class="dialog__actions">
+        <button value="cancel" class="btn btn--ghost" formnovalidate>やめる</button>
+        <button value="ok" class="btn">追加</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="tpl-card">
+    <li class="card">
+      <div class="card__meta"></div>
+      <a class="card__title" target="_blank" rel="noopener noreferrer"></a>
+      <p class="card__when"></p>
+      <ul class="card__deadlines"></ul>
+      <p class="card__summary"></p>
+      <div class="card__foot"></div>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
