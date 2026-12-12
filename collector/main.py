@@ -37,6 +37,7 @@ FETCHERS = {
 RELIABILITY_LABEL = {"official": "公式", "press": "報道", "unverified": "未確認"}
 MAX_DETAIL_PER_RUN = 15
 DETAIL_REFRESH = timedelta(hours=24)
+TICKET_REFRESH = timedelta(hours=3)  # チケット情報は「発売中」などに変わりやすいので短め
 KEEP_DAYS = 45
 MAX_ERRORS = 300
 
@@ -172,11 +173,15 @@ def run(talent_id: str = "ohashi", use_detail: bool = True) -> dict:
 
             # 詳細ページ（公式サイト内のみ）から受付期間などを抜き出す
             durl = raw.get("detail_url")
+            if durl and "/s/p/live/" in durl:
+                # 公演ページはタブ（グッズ/チケット）が違っても中身は同じ1ページなので、1つにまとめる
+                durl = durl.split("?")[0].strip() + "?tab=ticket"
             if durl:
                 cache = detail_cache.get(durl)
                 event_end = _parse(item["event_end"] or item["event_start"])
+                refresh = TICKET_REFRESH if "tab=ticket" in durl else DETAIL_REFRESH
                 need = cache is None or (
-                    now - datetime.fromisoformat(cache["fetched_at"]) > DETAIL_REFRESH
+                    now - datetime.fromisoformat(cache["fetched_at"]) > refresh
                     and (event_end is None or event_end > now)
                 )
                 if need and detail_budget > 0:
@@ -195,8 +200,8 @@ def run(talent_id: str = "ohashi", use_detail: bool = True) -> dict:
                     deadlines += cache["deadlines"]
             uniq = {}
             for d in deadlines:
-                uniq[(d["kind"], d["start"], d["end"])] = d
-            item["deadlines"] = sorted(uniq.values(), key=lambda d: d["end"] or d["start"] or "")
+                uniq[(d["kind"], d["start"], d["end"], d.get("target"), d.get("onsale"))] = d
+            item["deadlines"] = sorted(uniq.values(), key=lambda d: d["end"] or d["start"] or "0")
 
             # 報道の重複まとめ
             if not prev:

@@ -218,7 +218,8 @@ main { max-width: 720px; margin: 0 auto; padding: 14px 14px 0; }
 .sheet__grab { width: 44px; height: 5px; border-radius: 5px; background: var(--line); margin: 4px auto 12px; }
 .sheet__title { font-size: 1.08rem; font-weight: 800; margin: 8px 0; line-height: 1.45; overflow-wrap: anywhere; }
 .sheet__rows { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; font-size: .86rem; }
-.sheet__rows li { display: grid; grid-template-columns: 76px 1fr; gap: 8px; overflow-wrap: anywhere; }
+.sheet__rows li { display: grid; grid-template-columns: minmax(76px, 40%) 1fr; gap: 8px; overflow-wrap: anywhere; }
+.sheet__rows li > span:first-child { font-weight: 700; }
 .sheet__rows li > span:first-child { color: var(--muted); font-size: .78rem; }
 .sheet__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .sheet label { display: grid; gap: 3px; font-size: .8rem; margin-bottom: 10px; }
@@ -228,3 +229,13 @@ main { max-width: 720px; margin: 0 auto; padding: 14px 14px 0; }
 .confetti { position: fixed; top: -10px; width: 9px; height: 14px; z-index: 40; pointer-events: none; border-radius: 2px; animation: fall linear forwards; }
 @keyframes fall { to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); } }
 @media (prefers-reduced-motion: reduce) { .hero::after, .tag-soon, .confetti { animation: none; } .confetti { display: none; } }
+
+/* 発売中 */
+.chance.is-onsale { border-top-color: var(--official); }
+.chance__num--on { color: var(--official); font-size: 1.35rem; }
+.dcard__count.is-onsale { background: var(--official); }
+.dcard__count.is-onsale b, .dcard__count.is-onsale small { color: #fff; }
+.dcard__count.is-onsale b { font-size: 1.05rem; }
+.dl-rows li { flex-wrap: wrap; }
+.dl-rows li.is-on b, .dl-rows li.is-on span { color: var(--official); font-weight: 700; }
+.dl-link { font-weight: 700; white-space: nowrap; }

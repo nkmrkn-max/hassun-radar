@@ -5,6 +5,18 @@
    "source": "youtube_naniwa",
    "kind": "fetch",
    "message": "FetchError: HTTP 503 Service Unavailable: https://www.youtube.com/feeds/videos.xml?channel_id=UCDtVdj7sm41Ysg3XSiSUH3w"
+  },
+  {
+   "at": "2026-12-12T15:56:46+09:00",
+   "source": "youtube_naniwa",
+   "kind": "fetch",
+   "message": "FetchError: HTTP 503 Service Unavailable: https://www.youtube.com/feeds/videos.xml?channel_id=UCDtVdj7sm41Ysg3XSiSUH3w"
+  },
+  {
+   "at": "2026-12-12T15:58:06+09:00",
+   "source": "youtube_naniwa",
+   "kind": "fetch",
+   "message": "FetchError: HTTP 503 Service Unavailable: https://www.youtube.com/feeds/videos.xml?channel_id=UCDtVdj7sm41Ysg3XSiSUH3w"
   }
  ]
 }

@@ -104,9 +104,10 @@ def build_message(new_items: list[dict], reminders: list, now: datetime, app_url
             d = json.loads(payload.split("\t", 1)[1])
             left = target - now
             left_s = f"あと{int(left.total_seconds() // 3600)}時間" if left < timedelta(days=2) else f"あと{left.days}日"
-            lines.append(f"・{KIND_LABEL.get(d['kind'], '日時')}{what} {fmt(target)}（{left_s}）")
+            where = "・".join(x for x in (d.get("target"), d.get("vendor")) if x)
+            lines.append(f"・{KIND_LABEL.get(d['kind'], '日時')}{what} {fmt(target)}（{left_s}）{' ' + where if where else ''}")
             lines.append(f"  {it['title'][:60]}")
-            lines.append(f"  {it['url']}")
+            lines.append(f"  {d.get('url') or it['url']}")
     if new_items:
         lines.append("")
         lines.append("🆕 新着の重要情報")

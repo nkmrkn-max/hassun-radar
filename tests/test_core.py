@@ -51,6 +51,40 @@ class ExtractTest(unittest.TestCase):
         self.assertEqual(r["end"], "2026-12-04T00:00:00+09:00")
 
 
+TICKET_PAGE = """【一般チケット】
+一般チケット(プレイガイド)
+11,500円(税込)
+発売中
+【大阪公演】
+＜全席指定＞
+■チケットぴあ
+https://w.pia.jp/p/osaka/
+お問い合わせ
+■チケットぴあ
+https://t.pia.jp/help/
+2026.12.19 10:00 発売
+【東京公演】
+■チケットぴあ
+https://w.pia.jp/p/tokyo/
+"""
+
+
+class TicketPageTest(unittest.TestCase):
+    def test_onsale_and_vendor(self):
+        r = extract_deadlines(TICKET_PAGE, REF)
+        self.assertEqual(len(r), 2, r)
+        self.assertTrue(r[0]["onsale"])
+        self.assertEqual((r[0]["target"], r[0]["vendor"], r[0]["url"]), ("大阪公演", "チケットぴあ", "https://w.pia.jp/p/osaka/"))
+        self.assertEqual(r[0]["ticket_type"], "一般チケット(プレイガイド)")
+        self.assertEqual((r[1]["start"], r[1]["target"], r[1]["url"]), ("2026-12-19T10:00:00+09:00", "東京公演", "https://w.pia.jp/p/tokyo/"))
+
+    def test_noon(self):
+        r = extract_deadlines("会員受付期間(抽選) 12/1(火)11:00~12/3(木)昼12:00", REF)
+        self.assertEqual(r[0]["end"], "2026-12-03T12:00:00+09:00")
+        r = extract_deadlines("応募締切 12月20日 午後3時まで", REF)
+        self.assertEqual(r[0]["end"], "2026-12-20T15:00:00+09:00")
+
+
 class ClassifyTest(unittest.TestCase):
     def test_relevance(self):
         self.assertEqual(relevance("なにわ男子・大橋和也が主演", TALENT), "self")

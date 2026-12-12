@@ -138,20 +138,58 @@ def _kind(text: str) -> str:
     return "other"
 
 
+_ONSALE = re.compile(r"^(好評)?(発売中|販売中|一般発売中)$")
+_TARGET = re.compile(r"【([^】]{1,30})】")
+_VENDOR = re.compile(r"■\s*([^\s■]{2,20})")
+_URL = re.compile(r"https?://[^\s<>\"']+")
+
+
+def _details_after(lines: list[str], idx: int, ref: datetime) -> dict:
+    """発売日時の行の後ろにある「【大阪公演】」「■チケットぴあ」「購入URL」を拾う"""
+    info: dict = {}
+    for ln in lines[idx + 1: idx + 9]:
+        if not ln or _mentions(ln, ref) or _ONSALE.match(ln) or "お問い合わせ" in ln or "注意" in ln:
+            break
+        if "target" not in info and (m := _TARGET.search(ln)):
+            info["target"] = m.group(1)
+        elif "vendor" not in info and (m := _VENDOR.search(ln)):
+            info["vendor"] = m.group(1)
+        elif "url" not in info and (m := _URL.search(ln)) and "/help" not in m.group(0):
+            info["url"] = m.group(0)
+    return info
+
+
+def _ticket_type_before(lines: list[str], idx: int) -> str:
+    """直前の見出し（例：一般チケット(プレイガイド)）"""
+    for ln in reversed(lines[max(0, idx - 12): idx]):
+        if ln.startswith("■") or "http" in ln:
+            continue
+        if "チケット" in ln and len(ln) <= 30:
+            return ln.strip("【】 ")
+    return ""
+
+
 def extract_deadlines(text: str, ref: datetime | None = None) -> list[dict]:
     """告知文から日時情報を抜き出す。
 
-    戻り値: [{"kind": "apply|order|sale|result|payment|other", "label": 文脈, "start": ISO|None, "end": ISO|None}]
+    戻り値: [{"kind": "apply|order|sale|result|payment|other", "label": 文脈, "start": ISO|None, "end": ISO|None,
+             （あれば）"onsale": True, "target": "大阪公演", "vendor": "チケットぴあ", "url": 購入ページ, "ticket_type": "一般チケット(プレイガイド)"}]
     """
     ref = ref or datetime.now(JST)
     text = _norm(text or "")
+    # 「昼12:00」「午後3時」などを 24時間表記に
+    text = re.sub(r"(?:午前|朝|昼|正午)\s*(?=\d)", "", text)
+    text = re.sub(r"(?:午後|夜)\s*(\d{1,2})(?=\s*[:：時])", lambda m: str(int(m[1]) + 12 if int(m[1]) < 12 else int(m[1])), text)
     lines = [ln.strip() for ln in re.split(r"[\n。]", text)]
+    lines = [ln for ln in lines if ln]
     results: list[dict] = []
     prev = ""
-    for line in lines:
-        if not line:
-            continue
+    for idx, line in enumerate(lines):
         ctx = (prev + " " + line) if prev else line
+        found: list[dict] = []
+        # 「発売中」だけの行（日時の代わりに状態が書かれている）
+        if _ONSALE.match(line):
+            found.append({"kind": "sale", "label": ctx[:80], "start": None, "end": None, "onsale": True})
         ms = _mentions(line, ref)
         line_hint = DEADLINE_HINT.search(line)
         usable = bool(line_hint) or (not NON_DEADLINE.search(line) and DEADLINE_HINT.search(prev or ""))
@@ -184,7 +222,7 @@ def extract_deadlines(text: str, ref: datetime | None = None) -> list[dict]:
                             start = a.dt
                         i += 1
                 kind = _kind(line) if line_hint else _kind(ctx)
-                results.append(
+                found.append(
                     {
                         "kind": kind,
                         "label": ctx[:80],
@@ -192,11 +230,22 @@ def extract_deadlines(text: str, ref: datetime | None = None) -> list[dict]:
                         "end": end.isoformat() if end else None,
                     }
                 )
+        if found:
+            extra = _details_after(lines, idx, ref)
+            ttype = _ticket_type_before(lines, idx)
+            # 「発売中」は、どこで何が発売中か分かるとき（チケットページ）だけ採用する
+            found = [r for r in found if not r.get("onsale") or extra]
+            for r in found:
+                if r["kind"] == "sale" and (extra or r.get("onsale")):
+                    r.update(extra)
+                    if ttype:
+                        r["ticket_type"] = ttype
+            results.extend(found)
         prev = line if len(line) <= 40 else ""
     # 重複除去
     uniq, seen = [], set()
     for r in results:
-        key = (r["kind"], r["start"], r["end"])
+        key = (r["kind"], r["start"], r["end"], r.get("target"), r.get("onsale"))
         if key not in seen:
             seen.add(key)
             uniq.append(r)

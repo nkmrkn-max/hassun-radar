@@ -139,16 +139,47 @@ function whenText(it) {
   return it.published ? `掲載 ${fmtDate(toDate(it.published), false)}` : "";
 }
 
+// 発売中か（「発売中」と書かれている／先着の発売が始まっていて終わりが無い）
+function isOngoing(d) {
+  if (d.onsale) return true;
+  if (d.kind !== "sale" || d.end || !d.start) return false;
+  const st = toDate(d.start);
+  return st <= Date.now() && Date.now() - st < 45 * 86400e3;
+}
+// 一番近い「これから」の日時。無ければ発売中のもの（at は null）
 function nextDeadline(it) {
   const now = Date.now();
-  let best = null;
+  let best = null, ongoing = null;
   for (const d of it.deadlines || []) {
+    if (isOngoing(d)) { ongoing = ongoing || { at: null, what: "発売中", kind: d.kind, d }; continue; }
     for (const [t, what] of [[d.start, "開始"], [d.end, "締切"]]) {
       const x = toDate(t);
-      if (x && x > now && (!best || x < best.at)) best = { at: x, what, kind: d.kind };
+      if (x && x > now && (!best || x < best.at)) best = { at: x, what, kind: d.kind, d };
     }
   }
-  return best;
+  return ongoing || best;
+}
+const ndTime = (nd) => (nd.at ? nd.at.getTime() : Date.now());
+// 「発売 大阪公演・チケットぴあ」のような見出し
+function dlName(d) {
+  const extra = [d.target, d.vendor].filter(Boolean).join("・");
+  return (KIND_LABEL[d.kind] || "日時") + (extra ? ` ${extra}` : "");
+}
+function dlWhen(d) {
+  const ds = toDate(d.start), de = toDate(d.end);
+  if (d.onsale) return "発売中（なくなり次第終了）";
+  if (isOngoing(d)) return `${fmtDate(ds)}〜 発売中`;
+  if (ds && de) return `${fmtDate(ds)} 〜 ${fmtDate(de)}`;
+  if (de) return `〜 ${fmtDate(de)}`;
+  return `${fmtDate(ds)} 〜`;
+}
+function dlLink(d) {
+  const u = safeUrl(d.url);
+  if (!u) return null;
+  const a = el("a", "dl-link", "購入ページ↗");
+  a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer";
+  a.onclick = (e) => e.stopPropagation();
+  return a;
 }
 
 function card(it, opts = {}) {
@@ -162,7 +193,7 @@ function card(it, opts = {}) {
     if (src) { const img = el("img", "card__thumb"); img.loading = "lazy"; img.alt = ""; img.src = src; c.append(img); }
   }
   const nd = nextDeadline(it);
-  if (nd) c.append(el("span", "card__dl", `⏰ ${KIND_LABEL[nd.kind] || ""}${nd.what} ${fmtDate(nd.at)}・${leftText(nd.at - Date.now())}`));
+  if (nd) c.append(el("span", "card__dl", nd.at ? `⏰ ${KIND_LABEL[nd.kind] || ""}${nd.what} ${fmtDate(nd.at)}・${leftText(nd.at - Date.now())}` : `🟢 ${dlName(nd.d)} 発売中`));
   c.onclick = () => openSheet(it);
   return c;
 }
@@ -240,11 +271,16 @@ function renderHome() {
   hs.replaceChildren();
   for (const it of chances) {
     const nd = nextDeadline(it);
-    const c = el("div", "chance");
-    const [n, u] = leftParts(nd.at - Date.now());
-    c.append(el("span", "chance__left", `${KIND_LABEL[nd.kind] || ""}${nd.what}まで`));
-    const num = el("span", "chance__num", String(n)); num.append(el("small", "", u));
-    c.append(num, el("span", "chance__kind", `${catOf(it)[0]} ${fmtDate(nd.at)}`), el("span", "chance__title", it.title));
+    const c = el("div", "chance" + (nd.at ? "" : " is-onsale"));
+    if (nd.at) {
+      const [n, u] = leftParts(nd.at - Date.now());
+      c.append(el("span", "chance__left", `${KIND_LABEL[nd.kind] || ""}${nd.what}まで`));
+      const num = el("span", "chance__num", String(n)); num.append(el("small", "", u));
+      c.append(num, el("span", "chance__kind", `${catOf(it)[0]} ${fmtDate(nd.at)}`));
+    } else {
+      c.append(el("span", "chance__left", "いま申し込めます"), el("span", "chance__num chance__num--on", "発売中"), el("span", "chance__kind", `🎫 ${[nd.d.target, nd.d.vendor].filter(Boolean).join("・")}`));
+    }
+    c.append(el("span", "chance__title", it.title));
     c.onclick = () => openSheet(it);
     hs.append(c);
   }
@@ -380,8 +416,10 @@ function renderTimeline() {
 
 // ============================================================ 締切
 function deadlineItems() {
-  return uniqBy(allItems().filter((it) => nextDeadline(it)), (it) => (it.deadlines || []).map((d) => d.kind + d.start + d.end).join("|") || it.id)
-    .sort((a, b) => nextDeadline(a).at - nextDeadline(b).at);
+  // 同じ締切が複数の告知に載っている場合は、チケットの告知を代表にする
+  const pri = (it) => (it.category === "ticket" ? 0 : it.category === "apply" ? 1 : 2);
+  return uniqBy(allItems().filter((it) => nextDeadline(it)).sort((a, b) => pri(a) - pri(b)), (it) => (it.deadlines || []).map((d) => d.kind + d.start + d.end).join("|") || it.id)
+    .sort((a, b) => ndTime(nextDeadline(a)) - ndTime(nextDeadline(b)));
 }
 
 function segToggle(it, onChange) {
@@ -408,7 +446,7 @@ function renderDeadline() {
   const all = deadlineItems();
   const applied = all.filter((it) => state.applyStatus[it.id] === "applied").length;
   const open = all.filter((it) => !state.applyStatus[it.id]).length;
-  const soon = all.filter((it) => !state.applyStatus[it.id] && nextDeadline(it).at - Date.now() < 3 * 86400e3).length;
+  const soon = all.filter((it) => !state.applyStatus[it.id] && ndTime(nextDeadline(it)) - Date.now() < 3 * 86400e3).length;
   const st = $("#stats");
   st.replaceChildren();
   for (const [n, l] of [[open, "まだ"], [soon, "3日以内"], [applied, "申込済"]]) {
@@ -422,10 +460,16 @@ function renderDeadline() {
   for (const it of list) {
     const nd = nextDeadline(it);
     const li = el("li", "dcard" + (state.applyStatus[it.id] ? " is-done" : ""));
-    const ms = nd.at - now;
-    const [n, u] = leftParts(ms);
-    const cnt = el("div", "dcard__count" + (ms < 86400e3 ? " is-urgent" : ""));
-    cnt.append(el("small", "", `${nd.what}まで`), el("b", "", String(n)), el("small", "", u));
+    const cnt = el("div", "dcard__count");
+    if (nd.at) {
+      const ms = nd.at - now;
+      const [n, u] = leftParts(ms);
+      if (ms < 86400e3) cnt.classList.add("is-urgent");
+      cnt.append(el("small", "", `${nd.what}まで`), el("b", "", String(n)), el("small", "", u));
+    } else {
+      cnt.classList.add("is-onsale");
+      cnt.append(el("small", "", "いま"), el("b", "", "発売中"), el("small", "", "先着"));
+    }
     const body = el("div");
     body.append(badges(it, { showNew: false }));
     const t = el("p", "dcard__title", it.title);
@@ -435,8 +479,10 @@ function renderDeadline() {
     for (const d of it.deadlines || []) {
       const ds = toDate(d.start), de = toDate(d.end);
       const r = el("li");
-      r.append(el("b", "", KIND_LABEL[d.kind] || "日時"), el("span", "", ds && de ? `${fmtDate(ds)}〜${fmtDate(de)}` : de ? `〜${fmtDate(de)}` : `${fmtDate(ds)}〜`));
-      if ((de || ds) < now) r.classList.add("is-past");
+      r.append(el("b", "", dlName(d)), el("span", "", dlWhen(d)));
+      const lk = dlLink(d); if (lk) r.append(lk);
+      if (isOngoing(d)) r.classList.add("is-on");
+      else if ((de || ds) && (de || ds) < now) r.classList.add("is-past");
       rows.append(r);
     }
     body.append(rows, segToggle(it, () => li.classList.toggle("is-done", !!state.applyStatus[it.id])));
@@ -447,7 +493,7 @@ function renderDeadline() {
 }
 
 function updateBadge() {
-  const soon = deadlineItems().filter((it) => !state.applyStatus[it.id] && nextDeadline(it).at - Date.now() < 3 * 86400e3).length;
+  const soon = deadlineItems().filter((it) => !state.applyStatus[it.id] && ndTime(nextDeadline(it)) - Date.now() < 3 * 86400e3).length;
   const b = $("#badge-deadline");
   b.hidden = !soon;
   b.textContent = soon;
@@ -500,13 +546,13 @@ function openSheet(it) {
     if (src) { const img = el("img", "card__thumb"); img.alt = ""; img.src = src; body.append(img); }
   }
   const rows = el("ul", "sheet__rows");
-  const row = (k, v) => { if (!v) return; const li = el("li"); li.append(el("span", "", k), el("span", "", v)); rows.append(li); };
+  const row = (k, v) => { if (!v) return null; const li = el("li"); li.append(el("span", "", k), el("span", "", v)); rows.append(li); return li; };
   const w = whenText(it).replace(/^📅 /, "");
   row("日時", it.event_start ? w : "");
   row("掲載日", it.published ? fmtDate(toDate(it.published), false) : "");
   for (const d of it.deadlines || []) {
-    const ds = toDate(d.start), de = toDate(d.end);
-    row(KIND_LABEL[d.kind] || "日時", ds && de ? `${fmtDate(ds)} 〜 ${fmtDate(de)}` : de ? `〜 ${fmtDate(de)}` : `${fmtDate(ds)} 〜`);
+    const li = row(dlName(d), dlWhen(d));
+    const lk = dlLink(d); if (li && lk) li.lastChild.append(" ", lk);
   }
   row("情報元", it.source_name);
   row("取得日時", it.first_seen ? fmtDate(toDate(it.first_seen)) : "");
@@ -520,6 +566,7 @@ function openSheet(it) {
 
   const act = el("div", "sheet__actions");
   const link = (label, url, ghost) => { const u = safeUrl(url); if (!u) return; const a = el("a", "pill-btn" + (ghost ? " pill-btn--ghost" : ""), label); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; act.append(a); };
+  for (const d of it.deadlines || []) if (isOngoing(d) || (toDate(d.start) > Date.now())) { if (d.url && d.vendor) link(`🎫 ${d.target ? d.target + "：" : ""}${d.vendor}で申し込む ↗`, d.url); }
   link("情報元を開く ↗", it.url);
   link("番組・公式ページ ↗", it.related_url, true);
   const ev = icsEvent(it);
@@ -544,7 +591,7 @@ function icsEvent(it) {
     return { s, e, allDay: !hasTime(it), title: it.title };
   }
   const nd = nextDeadline(it);
-  if (nd) return { s: nd.at, e: new Date(nd.at.getTime() + 1800e3), allDay: false, title: `【${KIND_LABEL[nd.kind] || ""}${nd.what}】${it.title}` };
+  if (nd && nd.at) return { s: nd.at, e: new Date(nd.at.getTime() + 1800e3), allDay: false, title: `【${KIND_LABEL[nd.kind] || ""}${nd.what}】${it.title}` };
   return null;
 }
 function downloadIcs(it, ev) {
