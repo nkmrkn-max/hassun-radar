@@ -1,12 +1,12 @@
 {
- "app_name": "はっすんレーダー",
+ "app_name": "今日も、はっすん。",
  "talent": {
   "id": "ohashi",
   "display_name": "大橋和也",
   "nickname": "はっすん",
   "group": "なにわ男子"
  },
- "generated_at": "2026-12-12T15:58:06+09:00",
+ "generated_at": "2026-12-12T17:00:21+09:00",
  "sources": [
   {
    "id": "starto_news",
@@ -15,7 +15,7 @@
    "ok": true,
    "count": 10,
    "fetched": 10,
-   "elapsed_sec": 6.0
+   "elapsed_sec": 0.7
   },
   {
    "id": "starto_media",
@@ -24,7 +24,7 @@
    "ok": true,
    "count": 51,
    "fetched": 51,
-   "elapsed_sec": 3.2
+   "elapsed_sec": 14.1
   },
   {
    "id": "starto_live",
@@ -33,33 +33,32 @@
    "ok": true,
    "count": 2,
    "fetched": 2,
-   "elapsed_sec": 4.5
+   "elapsed_sec": 3.5
   },
   {
    "id": "youtube_naniwa",
    "name": "なにわ男子 公式YouTube",
    "reliability": "official",
-   "ok": false,
-   "count": 0,
-   "error": "HTTP 503 Service Unavailable: https://www.youtube.com/feeds/videos.xml?channel_id=UCDtVdj7sm41Ysg3XSiSUH3w"
+   "ok": true,
+   "count": 15,
+   "fetched": 15,
+   "elapsed_sec": 0.9
   },
   {
    "id": "gnews_self",
    "name": "Googleニュース（大橋和也）",
    "reliability": "press",
-   "ok": true,
-   "count": 52,
-   "fetched": 100,
-   "elapsed_sec": 0.6
+   "ok": false,
+   "count": 0,
+   "error": "HTTP 503 Service Unavailable: https://news.google.com/rss/search?q=%22%E5%A4%A7%E6%A9%8B%E5%92%8C%E4%B9%9F%22%20when%3A14d&hl=ja&gl=JP&ceid=JP:ja"
   },
   {
    "id": "gnews_apply",
    "name": "Googleニュース（なにわ男子 応募・キャンペーン）",
    "reliability": "press",
-   "ok": true,
-   "count": 17,
-   "fetched": 39,
-   "elapsed_sec": 1.4
+   "ok": false,
+   "count": 0,
+   "error": "HTTP 503 Service Unavailable: https://news.google.com/rss/search?q=%22%E3%81%AA%E3%81%AB%E3%82%8F%E7%94%B7%E5%AD%90%22%20%28%E3%82%AD%E3%83%A3%E3%83%B3%E3%83%9A%E3%83%BC%E3%83%B3%20OR%20%E3%83%97%E3%8"
   }
  ],
  "categories": {
