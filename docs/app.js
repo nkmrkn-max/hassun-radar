@@ -1,55 +1,73 @@
 /* はっすんレーダー 画面側のプログラム（ビルド不要・素のJavaScript） */
 "use strict";
 
+// ============================================================ 保存（この端末の中だけ）
 const LS = {
-  get(key, def) {
-    try { const v = localStorage.getItem("hr." + key); return v === null ? def : JSON.parse(v); } catch { return def; }
-  },
+  get(key, def) { try { const v = localStorage.getItem("hr." + key); return v === null ? def : JSON.parse(v); } catch { return def; } },
   set(key, val) { localStorage.setItem("hr." + key, JSON.stringify(val)); },
 };
 
+// ============================================================ 定数
+const CAT = { // アイコン・色
+  ticket: ["🎫", "#ff4d6d"], apply: ["🎁", "#ff7aa8"], campaign: ["🛍", "#c86bff"], live: ["🎤", "#ff9f1c"],
+  stage: ["🎭", "#b5651d"], movie: ["🎬", "#7b61ff"], event: ["🎉", "#ff8c42"], tv: ["📺", "#3b9cff"],
+  radio: ["📻", "#20b2aa"], magazine: ["📖", "#e0679b"], web: ["🌐", "#5c7cfa"], release: ["💿", "#845ef7"],
+  goods: ["🧸", "#f59f00"], youtube: ["▶️", "#ff3b3b"], stream: ["🔴", "#ff3b3b"], fanclub: ["💌", "#e64980"],
+  news: ["📰", "#868e96"], other: ["⭐", "#adb5bd"],
+};
 const KIND_LABEL = { apply: "受付", order: "注文受付", sale: "発売", result: "当落発表", payment: "入金", other: "日時" };
 const WEEK = ["日", "月", "火", "水", "木", "金", "土"];
+const SWATCHES = [
+  ["サンシャイン", "#ff9f1c"], ["レモン", "#f2c200"], ["ピンク", "#ff5fa2"], ["レッド", "#ff4d4d"],
+  ["パープル", "#9b6bff"], ["ブルー", "#3b8cff"], ["ミント", "#1fbf9a"], ["グリーン", "#3cb043"],
+];
+
 const state = {
   items: [], meta: null, errors: [],
-  tab: "new", filter: LS.get("filter", "all"), schedFilter: LS.get("schedFilter", "all"), q: "",
+  tab: "home", filter: LS.get("filter", "all"), q: "",
   applyStatus: LS.get("applyStatus", {}), manual: LS.get("manual", []),
   prevVisit: LS.get("lastVisit", null),
+  calMonth: null, calSel: null,
 };
 
-const $ = (s, el = document) => el.querySelector(s);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const $ = (s, root = document) => root.querySelector(s);
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+const safeUrl = (u) => (/^https?:\/\//.test(u || "") ? u : null);
 
-// ------------------------------------------------------------ 日付ユーティリティ（常に日本時間で表示）
+// ============================================================ 日付（常に日本時間）
+const JST = 9 * 3600e3;
 const toDate = (s) => (s ? new Date(s) : null);
 const pad = (n) => String(n).padStart(2, "0");
-const JST_OFFSET = 9 * 3600 * 1000;
 function jst(d) {
-  const x = new Date(d.getTime() + JST_OFFSET);
+  const x = new Date(d.getTime() + JST);
   return { y: x.getUTCFullYear(), mo: x.getUTCMonth() + 1, d: x.getUTCDate(), w: x.getUTCDay(), h: x.getUTCHours(), mi: x.getUTCMinutes() };
 }
+const jstDate = (y, mo, d) => new Date(Date.UTC(y, mo - 1, d) - JST); // 日本時間のその日0時
 function fmtDate(d, withTime = true) {
   if (!d) return "";
   const j = jst(d);
   const base = `${j.mo}/${j.d}(${WEEK[j.w]})`;
   return withTime ? `${base} ${pad(j.h)}:${pad(j.mi)}` : base;
 }
-function fmtLeft(ms) {
-  const m = Math.floor(ms / 60000);
-  if (m < 60) return `あと${m}分`;
-  const h = Math.floor(m / 60);
-  if (h < 48) return `あと${h}時間`;
-  return `あと${Math.floor(h / 24)}日`;
-}
+const fmtTime = (d) => { const j = jst(d); return `${pad(j.h)}:${pad(j.mi)}`; };
 const dayKey = (d) => { const j = jst(d); return `${j.y}-${pad(j.mo)}-${pad(j.d)}`; };
-// 日本時間の今日0時
-function todayStartJST() {
-  const j = jst(new Date());
-  return new Date(Date.UTC(j.y, j.mo - 1, j.d) - JST_OFFSET);
+const todayStart = () => { const j = jst(new Date()); return jstDate(j.y, j.mo, j.d); };
+const hasTime = (it) => it.event_start && !it.all_day && !/T00:00:00/.test(it.event_start);
+function leftParts(ms) {
+  const m = Math.floor(ms / 60000);
+  if (m < 60) return [m, "分"];
+  const h = Math.floor(m / 60);
+  if (h < 48) return [h, "時間"];
+  return [Math.floor(h / 24), "日"];
 }
-const hasTime = (s) => s && !/T00:00:00/.test(s);
+const leftText = (ms) => { const [n, u] = leftParts(ms); return `あと${n}${u}`; };
 
-// ------------------------------------------------------------ データ読み込み
+// ============================================================ データ
 async function loadJSON(path) {
   const res = await fetch(path, { cache: "no-cache" });
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
@@ -57,7 +75,8 @@ async function loadJSON(path) {
 }
 
 async function load() {
-  $("#updated").textContent = "読み込み中…";
+  const btn = $("#reload");
+  btn.classList.add("is-spin");
   try {
     const [items, meta, errors] = await Promise.all([
       loadJSON("data/items.json"), loadJSON("data/meta.json"), loadJSON("data/errors.json").catch(() => ({ errors: [] })),
@@ -65,251 +84,392 @@ async function load() {
     state.items = items.items;
     state.meta = meta;
     state.errors = errors.errors || [];
-    const g = toDate(meta.generated_at);
-    const okCount = meta.sources.filter((s) => s.ok).length;
-    $("#updated").textContent = `最終更新 ${fmtDate(g)}　情報源 ${okCount}/${meta.sources.length} 正常　${state.items.length}件`;
+    const ok = meta.sources.filter((s) => s.ok).length;
+    $("#updated").textContent = `最終チェック ${fmtDate(toDate(meta.generated_at))}・情報源 ${ok}/${meta.sources.length}・${state.items.length}件`;
   } catch (e) {
-    $("#updated").textContent = "データを読み込めませんでした（通信状況を確認してください）";
+    $("#updated").textContent = "データを読み込めませんでした（電波を確認してね）";
     console.error(e);
   }
+  btn.classList.remove("is-spin");
   render();
-  // 今回の訪問時刻を記録（次回「NEW」判定に使う）
   LS.set("lastVisit", new Date().toISOString());
 }
 
 function allItems() {
-  const manual = state.manual.map((m) => ({ ...m, reliability: "unverified", source_name: "手動追加", relevance: "self", importance: 4 }));
+  const manual = state.manual.map((m) => ({ ...m, reliability: "unverified", source_name: "自分で追加", relevance: "self", importance: 4 }));
   return [...manual, ...state.items];
 }
-
-function isNew(it) {
+const isNew = (it) => {
   const fs = toDate(it.first_seen);
   if (!fs) return false;
-  if (state.prevVisit) return fs > new Date(state.prevVisit);
-  return Date.now() - fs.getTime() < 24 * 3600 * 1000;
+  return state.prevVisit ? fs > new Date(state.prevVisit) : Date.now() - fs < 86400e3;
+};
+const catOf = (it) => CAT[it.category] || CAT.other;
+const catName = (it) => state.meta?.categories?.[it.category] || it.category;
+function youtubeThumb(url) {
+  const m = (url || "").match(/(?:v=|\/shorts\/|youtu\.be\/)([\w-]{11})/);
+  return m ? `https://i.ytimg.com/vi/${m[1]}/mqdefault.jpg` : null;
+}
+function uniqBy(list, keyFn) {
+  const seen = new Set();
+  return list.filter((x) => { const k = keyFn(x); if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-// ------------------------------------------------------------ カード描画
-function card(it, opts = {}) {
-  const li = $("#tpl-card").content.firstElementChild.cloneNode(true);
-  const cats = state.meta?.categories || {};
-  const relLabel = state.meta?.reliability_labels || { official: "公式", press: "報道", unverified: "未確認" };
-  const meta = li.querySelector(".card__meta");
-  if (opts.showNew !== false && isNew(it)) meta.append(el("span", "badge badge--new", "NEW"));
-  meta.append(el("span", `badge badge--${it.reliability}`, relLabel[it.reliability] || it.reliability));
-  meta.append(el("span", "badge badge--cat", cats[it.category] || it.category));
-  if (it.relevance === "self") meta.append(el("span", "badge badge--self", "本人"));
-  const stars = el("span", "stars", "★".repeat(it.importance || 1));
-  stars.title = `重要度 ${it.importance}/5`;
-  meta.append(stars);
-  if ((it.importance || 0) >= 4) li.classList.add("is-high");
+// ============================================================ 部品
+function badges(it, { showNew = true } = {}) {
+  const box = el("div", "card__meta");
+  const rel = state.meta?.reliability_labels || { official: "公式", press: "報道", unverified: "未確認" };
+  if (showNew && isNew(it)) box.append(el("span", "badge badge--new", "NEW"));
+  box.append(el("span", `badge badge--${it.reliability}`, rel[it.reliability] || it.reliability));
+  box.append(el("span", "badge", `${catOf(it)[0]} ${catName(it)}`));
+  if (it.relevance === "self") box.append(el("span", "badge badge--self", "本人"));
+  const h = el("span", "hearts", "♥".repeat(Math.max(1, it.importance || 1)));
+  h.title = `重要度 ${it.importance}/5`;
+  box.append(h);
+  return box;
+}
 
-  const a = li.querySelector(".card__title");
-  a.textContent = it.title;
-  if (/^https?:\/\//.test(it.url || "")) a.href = it.url; else a.removeAttribute("href");
-
-  const when = [];
+function whenText(it) {
   const s = toDate(it.event_start), e = toDate(it.event_end);
   if (s) {
-    let t = fmtDate(s, hasTime(it.event_start) && !it.all_day);
+    let t = fmtDate(s, hasTime(it));
     if (e && dayKey(e) !== dayKey(s)) t += ` 〜 ${fmtDate(e, false)}`;
-    when.push(`📅 ${t}`);
-  } else if (it.published) {
-    when.push(`掲載 ${fmtDate(toDate(it.published), false)}`);
+    return `📅 ${t}`;
   }
-  if (it.memo) when.push(it.memo);
-  li.querySelector(".card__when").textContent = when.join("　");
+  return it.published ? `掲載 ${fmtDate(toDate(it.published), false)}` : "";
+}
 
-  const ul = li.querySelector(".card__deadlines");
+function nextDeadline(it) {
   const now = Date.now();
-  for (const d of (it.deadlines || []).slice(0, opts.allDeadlines ? 10 : 3)) {
-    const row = el("li", "dl");
-    const ds = toDate(d.start), de = toDate(d.end);
-    row.append(el("span", "dl__kind", KIND_LABEL[d.kind] || "日時"));
-    let range = "";
-    if (ds && de) range = `${fmtDate(ds)} 〜 ${fmtDate(de)}`;
-    else if (de) range = `〜 ${fmtDate(de)} まで`;
-    else if (ds) range = `${fmtDate(ds)} から`;
-    row.append(el("span", "", range));
-    if (de && de.getTime() < now) row.classList.add("is-past");
-    else if (ds && ds.getTime() > now) row.append(el("span", "dl__left", `開始${fmtLeft(ds - now)}`));
-    else if (de) row.append(el("span", "dl__left", `締切${fmtLeft(de - now)}`));
-    else if (ds && ds.getTime() < now) row.classList.add("is-past");
-    row.title = d.label || "";
-    ul.append(row);
+  let best = null;
+  for (const d of it.deadlines || []) {
+    for (const [t, what] of [[d.start, "開始"], [d.end, "締切"]]) {
+      const x = toDate(t);
+      if (x && x > now && (!best || x < best.at)) best = { at: x, what, kind: d.kind };
+    }
   }
+  return best;
+}
 
-  li.querySelector(".card__summary").textContent = it.summary || "";
+function card(it, opts = {}) {
+  const c = el("div", "card" + ((it.importance || 0) >= 4 ? " is-high" : "") + (state.applyStatus[it.id] ? " is-done" : ""));
+  c.append(badges(it, opts));
+  c.append(el("p", "card__title", it.title));
+  const w = whenText(it);
+  if (w) c.append(el("p", "card__when", `${w}　${it.source_name || ""}`));
+  if (["youtube", "stream"].includes(it.category)) {
+    const src = youtubeThumb(it.url);
+    if (src) { const img = el("img", "card__thumb"); img.loading = "lazy"; img.alt = ""; img.src = src; c.append(img); }
+  }
+  const nd = nextDeadline(it);
+  if (nd) c.append(el("span", "card__dl", `⏰ ${KIND_LABEL[nd.kind] || ""}${nd.what} ${fmtDate(nd.at)}・${leftText(nd.at - Date.now())}`));
+  c.onclick = () => openSheet(it);
+  return c;
+}
 
-  const foot = li.querySelector(".card__foot");
-  foot.append(el("span", "", it.source_name || ""));
-  if (it.first_seen) foot.append(el("span", "", `取得 ${fmtDate(toDate(it.first_seen))}`));
-  if (it.related_url && /^https?:\/\//.test(it.related_url)) {
-    const r = el("a", "", "関連公式ページ");
-    r.href = it.related_url; r.target = "_blank"; r.rel = "noopener noreferrer";
-    foot.append(r);
-  }
-  if (it.also && it.also.length) foot.append(el("span", "", `ほか${it.also.length}媒体`));
-  if (opts.applyToggle || (it.deadlines && it.deadlines.length) || ["ticket", "apply", "campaign"].includes(it.category)) {
-    foot.append(applyToggle(it, li));
-  }
-  if (it.manual) {
-    const del = el("button", "btn btn--ghost btn--small", "削除");
-    del.onclick = () => { state.manual = state.manual.filter((m) => m.id !== it.id); LS.set("manual", state.manual); render(); };
-    foot.append(del);
-  }
-  if (state.applyStatus[it.id]) li.classList.add("is-done");
+function tlItem(it, opts) {
+  const li = el("li", "item");
+  const icon = el("span", "tl__icon", catOf(it)[0]);
+  icon.style.setProperty("--c", catOf(it)[1]);
+  li.append(icon, card(it, opts));
   return li;
 }
 
-function applyToggle(it, li) {
-  const box = el("div", "apply");
-  const opts = [["", "未"], ["applied", "申込済"], ["skip", "見送り"]];
-  for (const [val, label] of opts) {
-    const b = el("button", (state.applyStatus[it.id] || "") === val ? "is-on" : "", label);
+function emptyLi(text) { return el("li", "empty", text); }
+
+// ============================================================ ホーム
+function renderHome() {
+  const h = jst(new Date()).h;
+  $("#greet").textContent = h < 5 ? "夜ふかしさん、おつかれさま🌙" : h < 11 ? "おはよう！今日も推し活日和☀️" : h < 18 ? "こんにちは！チェックしよ🔍" : "こんばんは！今日もおつかれさま🌙";
+
+  // 次のビッグイベント
+  const today = todayStart();
+  const big = allItems()
+    .filter((it) => ["live", "stage", "movie", "event"].includes(it.category) && it.event_start && ["self", "group"].includes(it.relevance) && it.reliability === "official")
+    .filter((it) => (toDate(it.event_end) || toDate(it.event_start)) >= today)
+    .sort((a, b) => toDate(a.event_start) - toDate(b.event_start))[0];
+  const box = $("#home-big");
+  box.replaceChildren();
+  if (big) {
+    const s = toDate(big.event_start);
+    const days = Math.ceil((s - today) / 86400e3);
+    const ongoing = days <= 0;
+    const b = el("div", "big");
+    const cnt = el("div", "big__count");
+    cnt.style.setProperty("--p", `${ongoing ? 100 : Math.max(6, 100 - Math.min(days, 60) / 60 * 100)}%`);
+    if (ongoing) cnt.append(el("div", "big__num", "NOW"), el("div", "big__unit", "開催中！"));
+    else cnt.append(el("div", "big__unit", "あと"), el("div", "big__num", String(days)), el("div", "big__unit", "日"));
+    const txt = el("div");
+    txt.append(el("p", "big__label", `${catOf(big)[0]} 次のビッグイベント`), el("p", "big__title", big.title), el("p", "big__date", whenText(big)));
+    b.append(cnt, txt);
+    b.onclick = () => openSheet(big);
+    box.append(b);
+  }
+
+  // 今日の出演（今日が無ければ次の日）
+  const sched = uniqBy(allItems().filter((it) => it.event_start && ["self", "group"].includes(it.relevance) && !["ticket"].includes(it.category)), (x) => x.title + x.event_start);
+  let target = today;
+  let list = sched.filter((it) => dayKey(toDate(it.event_start)) === dayKey(today));
+  if (!list.length) {
+    const next = sched.map((it) => toDate(it.event_start)).filter((d) => d > today).sort((a, b) => a - b)[0];
+    if (next) { const j = jst(next); target = jstDate(j.y, j.mo, j.d); list = sched.filter((it) => dayKey(toDate(it.event_start)) === dayKey(target)); }
+  }
+  list.sort((a, b) => (hasTime(a) ? toDate(a.event_start) : 0) - (hasTime(b) ? toDate(b.event_start) : 0));
+  $("#today-label").textContent = dayKey(target) === dayKey(today) ? fmtDate(today, false) : `次は ${fmtDate(target, false)}`;
+  const ul = el("ul", "today");
+  const now = Date.now();
+  for (const it of list.slice(0, 10)) {
+    const li = el("li");
+    const s = toDate(it.event_start);
+    li.append(el("span", "today__time", hasTime(it) ? fmtTime(s) : catOf(it)[0]));
+    const t = el("span", "today__title", `${it.relevance === "self" ? "★ " : ""}${it.title}`);
+    t.append(el("small", "", `${catOf(it)[0]} ${catName(it)}`));
+    li.append(t);
+    if (hasTime(it) && s - now > 0 && s - now <= 3600e3) li.append(el("span", "tag-soon", "まもなく"));
+    else if (hasTime(it) && now - s > 2 * 3600e3) { li.classList.add("is-past"); li.append(el("span")); }
+    else li.append(el("span"));
+    li.onclick = () => openSheet(it);
+    ul.append(li);
+  }
+  if (!list.length) ul.append(emptyLi("出演予定はまだ見つかっていません"));
+  $("#home-today").replaceChildren(ul);
+
+  // チャンス
+  const chances = deadlineItems().filter((it) => !state.applyStatus[it.id]).slice(0, 8);
+  const hs = $("#home-chance");
+  hs.replaceChildren();
+  for (const it of chances) {
+    const nd = nextDeadline(it);
+    const c = el("div", "chance");
+    const [n, u] = leftParts(nd.at - Date.now());
+    c.append(el("span", "chance__left", `${KIND_LABEL[nd.kind] || ""}${nd.what}まで`));
+    const num = el("span", "chance__num", String(n)); num.append(el("small", "", u));
+    c.append(num, el("span", "chance__kind", `${catOf(it)[0]} ${fmtDate(nd.at)}`), el("span", "chance__title", it.title));
+    c.onclick = () => openSheet(it);
+    hs.append(c);
+  }
+  if (!chances.length) hs.append(el("div", "empty", "いま受付中の締切はありません🍵"));
+
+  // 今週
+  const wk = $("#home-week");
+  wk.replaceChildren();
+  const byDay = groupByDay(allItems());
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today.getTime() + i * 86400e3);
+    const j = jst(d);
+    const b = el("button", "wday" + (i === 0 ? " is-today" : ""));
+    b.append(el("span", "wday__dow" + (j.w === 0 ? " sun" : j.w === 6 ? " sat" : ""), WEEK[j.w]), el("span", "wday__d", String(j.d)), dots(byDay.get(dayKey(d)) || [], 4));
+    b.onclick = () => { state.calMonth = [j.y, j.mo]; state.calSel = dayKey(d); switchTab("calendar"); };
+    wk.append(b);
+  }
+
+  // 新着
+  const fresh = sortedNew(allItems()).slice(0, 5);
+  $("#home-new").replaceChildren(...(fresh.length ? fresh.map((it) => tlItem(it)) : [emptyLi("まだ情報がありません")]));
+}
+
+function dots(items, max) {
+  const box = el("span", "dots");
+  const cats = [...new Set(items.map((it) => it.category))].slice(0, max);
+  for (const c of cats) { const d = el("i", "dot"); d.style.setProperty("--c", (CAT[c] || CAT.other)[1]); box.append(d); }
+  return box;
+}
+
+function groupByDay(items) {
+  const map = new Map();
+  for (const it of uniqBy(items.filter((x) => x.event_start), (x) => x.title + x.event_start)) {
+    const s = toDate(it.event_start), e = toDate(it.event_end) || s;
+    // 複数日のもの（公演期間など）は各日に入れる（最大40日）
+    for (let t = s.getTime(), n = 0; t <= e.getTime() && n < 40; t += 86400e3, n++) {
+      const k = dayKey(new Date(t));
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push(it);
+    }
+  }
+  return map;
+}
+
+// ============================================================ カレンダー
+function renderCalendar() {
+  if (!state.calMonth) { const j = jst(new Date()); state.calMonth = [j.y, j.mo]; }
+  if (!state.calSel) state.calSel = dayKey(new Date());
+  const [y, mo] = state.calMonth;
+  $("#cal-month").textContent = `${y}年 ${mo}月`;
+  const byDay = groupByDay(allItems());
+  const first = jstDate(y, mo, 1);
+  const startW = jst(first).w;
+  const grid = $("#cal-grid");
+  grid.replaceChildren();
+  const todayK = dayKey(new Date());
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(first.getTime() + (i - startW) * 86400e3);
+    const j = jst(d);
+    if (i >= 35 && j.mo !== mo) break;
+    const k = dayKey(d);
+    const items = byDay.get(k) || [];
+    const b = el("button", "cday" + (j.mo !== mo ? " is-out" : "") + (k === todayK ? " is-today" : "") + (k === state.calSel ? " is-sel" : ""));
+    b.append(el("span", "cday__n" + (j.w === 0 ? " sun" : j.w === 6 ? " sat" : ""), String(j.d)), dots(items, 4));
+    if (items.some((it) => it.relevance === "self")) b.append(el("span", "cday__star", "★"));
+    b.onclick = () => { state.calSel = k; if (j.mo !== mo) state.calMonth = [j.y, j.mo]; renderCalendar(); };
+    grid.append(b);
+  }
+  const lg = $("#cal-legend");
+  lg.replaceChildren();
+  for (const c of ["tv", "radio", "magazine", "live", "movie", "ticket"]) {
+    const s = el("span"); const d = el("i", "dot"); d.style.setProperty("--c", CAT[c][1]);
+    s.append(d, state.meta?.categories?.[c] || c); lg.append(s);
+  }
+  const s2 = el("span", "", "★ 本人出演"); lg.append(s2);
+
+  const [sy, sm, sd] = state.calSel.split("-").map(Number);
+  $("#cal-day-title").textContent = `${fmtDate(jstDate(sy, sm, sd), false)} の予定`;
+  const list = (byDay.get(state.calSel) || []).slice().sort((a, b) => (a.event_start || "").localeCompare(b.event_start || ""));
+  $("#cal-day-list").replaceChildren(...(list.length ? list.map((it) => tlItem(it, { showNew: false })) : [emptyLi("この日の予定は見つかっていません")]));
+}
+
+// ============================================================ タイムライン
+const FILTERS = [
+  ["all", "すべて", () => true],
+  ["important", "♥ 重要", (it) => it.importance >= 4],
+  ["self", "★ 本人", (it) => it.relevance === "self"],
+  ["apply", "🎫 チケット・応募", (it) => ["ticket", "apply", "campaign"].includes(it.category)],
+  ["official", "✅ 公式のみ", (it) => it.reliability === "official"],
+  ["tvradio", "📺 TV・ラジオ", (it) => ["tv", "radio"].includes(it.category)],
+  ["magazine", "📖 雑誌", (it) => it.category === "magazine"],
+  ["movie", "🎬 映画・舞台", (it) => ["movie", "stage"].includes(it.category)],
+  ["youtube", "▶️ YouTube", (it) => ["youtube", "stream"].includes(it.category)],
+  ["press", "📰 報道", (it) => it.reliability === "press"],
+];
+
+function sortedNew(list) {
+  return list.slice().sort((a, b) =>
+    (b.first_seen || "").slice(0, 13).localeCompare((a.first_seen || "").slice(0, 13)) ||
+    (b.importance || 0) - (a.importance || 0) ||
+    (b.published || b.event_start || "").localeCompare(a.published || a.event_start || ""));
+}
+
+function renderTimeline() {
+  const chips = $("#chips");
+  chips.replaceChildren();
+  for (const [key, label] of FILTERS) {
+    const c = el("button", "chip" + (key === state.filter ? " is-on" : ""), label);
+    c.onclick = () => { state.filter = key; LS.set("filter", key); renderTimeline(); };
+    chips.append(c);
+  }
+  const f = (FILTERS.find((x) => x[0] === state.filter) || FILTERS[0])[2];
+  const q = state.q.trim().toLowerCase();
+  const list = sortedNew(allItems().filter(f).filter((it) => !q || `${it.title} ${it.summary || ""} ${it.source_name || ""}`.toLowerCase().includes(q))).slice(0, 200);
+  const root = $("#timeline");
+  root.replaceChildren();
+  const todayK = dayKey(new Date());
+  const yestK = dayKey(new Date(Date.now() - 86400e3));
+  let cur = null, ul = null;
+  for (const it of list) {
+    const k = it.first_seen ? dayKey(toDate(it.first_seen)) : "";
+    if (k !== cur || !ul) {
+      cur = k;
+      const label = k === todayK ? "今日みつけた" : k === yestK ? "きのう" : it.first_seen ? fmtDate(toDate(it.first_seen), false) : "";
+      ul = el("ul", "tl");
+      ul.append(el("li", "tl-day", label));
+      root.append(ul);
+    }
+    ul.append(tlItem(it));
+  }
+  if (!list.length) root.append(el("p", "empty", "該当する情報はありません"));
+}
+
+// ============================================================ 締切
+function deadlineItems() {
+  return uniqBy(allItems().filter((it) => nextDeadline(it)), (it) => (it.deadlines || []).map((d) => d.kind + d.start + d.end).join("|") || it.id)
+    .sort((a, b) => nextDeadline(a).at - nextDeadline(b).at);
+}
+
+function segToggle(it, onChange) {
+  const box = el("div", "seg");
+  for (const [v, label] of [["", "まだ"], ["applied", "申込済🎉"], ["skip", "見送り"]]) {
+    const b = el("button", (state.applyStatus[it.id] || "") === v ? "is-on" : "", label);
     b.type = "button";
-    b.onclick = () => {
-      if (val) state.applyStatus[it.id] = val; else delete state.applyStatus[it.id];
+    b.dataset.v = v;
+    b.onclick = (ev) => {
+      ev.stopPropagation();
+      if (v) state.applyStatus[it.id] = v; else delete state.applyStatus[it.id];
       LS.set("applyStatus", state.applyStatus);
-      box.querySelectorAll("button").forEach((x) => x.classList.remove("is-on"));
-      b.classList.add("is-on");
-      li.classList.toggle("is-done", !!val);
+      box.querySelectorAll("button").forEach((x) => x.classList.toggle("is-on", x === b));
+      if (v === "applied") { confetti(); toast("申込おつかれさま！当たりますように🍀"); }
       updateBadge();
+      onChange?.(v);
     };
     box.append(b);
   }
   return box;
 }
 
-// ------------------------------------------------------------ 新着
-const NEW_FILTERS = [
-  ["all", "すべて", () => true],
-  ["important", "★重要", (it) => it.importance >= 4],
-  ["self", "本人", (it) => it.relevance === "self"],
-  ["apply", "チケット・応募", (it) => ["ticket", "apply", "campaign"].includes(it.category)],
-  ["official", "公式のみ", (it) => it.reliability === "official"],
-  ["tvradio", "TV・ラジオ", (it) => ["tv", "radio"].includes(it.category)],
-  ["magazine", "雑誌", (it) => it.category === "magazine"],
-  ["movie", "映画・舞台", (it) => ["movie", "stage"].includes(it.category)],
-  ["youtube", "YouTube・配信", (it) => ["youtube", "stream"].includes(it.category)],
-  ["press", "報道", (it) => it.reliability === "press"],
-];
-
-function renderChips(container, filters, current, onPick) {
-  container.replaceChildren();
-  for (const [key, label] of filters) {
-    const c = el("button", "chip" + (key === current ? " is-on" : ""), label);
-    c.type = "button";
-    c.onclick = () => onPick(key);
-    container.append(c);
-  }
-}
-
-function renderNew() {
-  renderChips($("#chips"), NEW_FILTERS, state.filter, (k) => { state.filter = k; LS.set("filter", k); renderNew(); });
-  const f = (NEW_FILTERS.find((x) => x[0] === state.filter) || NEW_FILTERS[0])[2];
-  const q = state.q.trim().toLowerCase();
-  const list = allItems()
-    .filter(f)
-    .filter((it) => !q || (it.title + " " + (it.summary || "") + " " + (it.source_name || "")).toLowerCase().includes(q))
-    .sort((a, b) =>
-      (b.first_seen || "").slice(0, 13).localeCompare((a.first_seen || "").slice(0, 13)) ||
-      (b.importance || 0) - (a.importance || 0) ||
-      (b.published || b.event_start || "").localeCompare(a.published || a.event_start || ""));
-  const ul = $("#list-new");
-  ul.replaceChildren(...list.slice(0, 200).map((it) => card(it)));
-  if (!list.length) ul.append(el("li", "empty", "該当する情報はありません"));
-}
-
-// ------------------------------------------------------------ 予定（スケジュール）
-const SCHED_FILTERS = [
-  ["all", "すべて", () => true],
-  ["self", "本人", (it) => it.relevance === "self"],
-  ["tv", "テレビ", (it) => it.category === "tv"],
-  ["radio", "ラジオ", (it) => it.category === "radio"],
-  ["magazine", "雑誌", (it) => it.category === "magazine"],
-  ["live", "ライブ・舞台・映画", (it) => ["live", "stage", "movie", "event"].includes(it.category)],
-  ["ticket", "チケット", (it) => it.category === "ticket"],
-];
-
-function renderSchedule() {
-  renderChips($("#chips-schedule"), SCHED_FILTERS, state.schedFilter, (k) => { state.schedFilter = k; LS.set("schedFilter", k); renderSchedule(); });
-  const f = (SCHED_FILTERS.find((x) => x[0] === state.schedFilter) || SCHED_FILTERS[0])[2];
-  const today = todayStartJST();
-  const seen = new Set();
-  const list = allItems()
-    .filter((it) => it.event_start)
-    .filter((it) => {
-      const end = toDate(it.event_end) || toDate(it.event_start);
-      return end >= today;
-    })
-    .filter(f)
-    .filter((it) => { // 同じ番組・同じ日時の重複を除く
-      const k = it.title + it.event_start; if (seen.has(k)) return false; seen.add(k); return true;
-    })
-    .sort((a, b) => {
-      const da = Math.max(toDate(a.event_start), today), db = Math.max(toDate(b.event_start), today);
-      return da - db || (a.event_start || "").localeCompare(b.event_start || "");
-    });
-  const root = $("#list-schedule");
-  root.replaceChildren();
-  let cur = null, ul = null;
-  for (const it of list) {
-    const s = toDate(it.event_start);
-    const shown = s < today ? today : s; // 開催中のものは今日に表示
-    const k = dayKey(shown);
-    if (k !== cur) {
-      cur = k;
-      const h = el("h3", "day" + (k === dayKey(new Date()) ? " is-today" : ""), fmtDate(shown, false));
-      ul = el("ul", "list");
-      root.append(h, ul);
-    }
-    ul.append(card(it, { showNew: false }));
-  }
-  if (!list.length) root.append(el("p", "empty", "今後の予定はまだありません"));
-}
-
-// ------------------------------------------------------------ 締切
-function nextMoment(it) {
-  const now = Date.now();
-  let best = null;
-  for (const d of it.deadlines || []) {
-    for (const t of [d.start, d.end]) {
-      const x = toDate(t);
-      if (x && x.getTime() > now && (!best || x < best)) best = x;
-    }
-  }
-  return best;
-}
-
-function deadlineItems() {
-  const seen = new Set();
-  return allItems()
-    .filter((it) => nextMoment(it))
-    .filter((it) => { // 同じ公演の締切が複数の告知に載っている場合は1つにまとめる
-      const k = (it.deadlines || []).map((d) => d.kind + d.start + d.end).join("|");
-      if (seen.has(k)) return false; seen.add(k); return true;
-    })
-    .sort((a, b) => nextMoment(a) - nextMoment(b));
-}
-
 function renderDeadline() {
+  const all = deadlineItems();
+  const applied = all.filter((it) => state.applyStatus[it.id] === "applied").length;
+  const open = all.filter((it) => !state.applyStatus[it.id]).length;
+  const soon = all.filter((it) => !state.applyStatus[it.id] && nextDeadline(it).at - Date.now() < 3 * 86400e3).length;
+  const st = $("#stats");
+  st.replaceChildren();
+  for (const [n, l] of [[open, "まだ"], [soon, "3日以内"], [applied, "申込済"]]) {
+    const s = el("div", "stat"); s.append(el("b", "", String(n)), el("span", "", l)); st.append(s);
+  }
   const hide = $("#hide-done").checked;
-  const list = deadlineItems().filter((it) => !(hide && state.applyStatus[it.id]));
+  const list = all.filter((it) => !(hide && state.applyStatus[it.id]));
   const ul = $("#list-deadline");
-  ul.replaceChildren(...list.map((it) => card(it, { allDeadlines: true, applyToggle: true })));
-  if (!list.length) ul.append(el("li", "empty", "これから受付・発売の情報はありません"));
+  ul.replaceChildren();
+  const now = Date.now();
+  for (const it of list) {
+    const nd = nextDeadline(it);
+    const li = el("li", "dcard" + (state.applyStatus[it.id] ? " is-done" : ""));
+    const ms = nd.at - now;
+    const [n, u] = leftParts(ms);
+    const cnt = el("div", "dcard__count" + (ms < 86400e3 ? " is-urgent" : ""));
+    cnt.append(el("small", "", `${nd.what}まで`), el("b", "", String(n)), el("small", "", u));
+    const body = el("div");
+    body.append(badges(it, { showNew: false }));
+    const t = el("p", "dcard__title", it.title);
+    t.onclick = () => openSheet(it);
+    body.append(t);
+    const rows = el("ul", "dl-rows");
+    for (const d of it.deadlines || []) {
+      const ds = toDate(d.start), de = toDate(d.end);
+      const r = el("li");
+      r.append(el("b", "", KIND_LABEL[d.kind] || "日時"), el("span", "", ds && de ? `${fmtDate(ds)}〜${fmtDate(de)}` : de ? `〜${fmtDate(de)}` : `${fmtDate(ds)}〜`));
+      if ((de || ds) < now) r.classList.add("is-past");
+      rows.append(r);
+    }
+    body.append(rows, segToggle(it, () => li.classList.toggle("is-done", !!state.applyStatus[it.id])));
+    li.append(cnt, body);
+    ul.append(li);
+  }
+  if (!list.length) ul.append(emptyLi("これから受付・発売の情報はありません🍵"));
 }
 
 function updateBadge() {
-  const soon = deadlineItems().filter((it) => !state.applyStatus[it.id] && nextMoment(it) - Date.now() < 3 * 86400000).length;
+  const soon = deadlineItems().filter((it) => !state.applyStatus[it.id] && nextDeadline(it).at - Date.now() < 3 * 86400e3).length;
   const b = $("#badge-deadline");
   b.hidden = !soon;
   b.textContent = soon;
 }
 
-// ------------------------------------------------------------ 状態
-function renderStatus() {
+// ============================================================ 設定
+function applyTheme(color) {
+  document.documentElement.style.setProperty("--oshi", color);
+  document.querySelector('meta[name="theme-color"]').content = color;
+}
+
+function renderSettings() {
+  const sw = $("#swatches");
+  sw.replaceChildren();
+  const cur = LS.get("oshi", SWATCHES[0][1]);
+  for (const [name, color] of SWATCHES) {
+    const b = el("button", "swatch" + (color === cur ? " is-on" : ""));
+    b.style.setProperty("--c", color);
+    b.title = name; b.setAttribute("aria-label", name);
+    b.onclick = () => { LS.set("oshi", color); applyTheme(color); renderSettings(); toast(`推し色を「${name}」にしました`); };
+    sw.append(b);
+  }
   const m = state.meta;
   const src = $("#sources"); src.replaceChildren();
   for (const s of m?.sources || []) {
@@ -325,19 +485,115 @@ function renderStatus() {
     un.append(li);
   }
   const er = $("#errors"); er.replaceChildren();
-  const recent = state.errors.slice(-20).reverse();
-  for (const e of recent) {
-    er.append(el("li", "", `${fmtDate(toDate(e.at))} [${e.source}] ${e.message}`));
-  }
-  if (!recent.length) er.append(el("li", "", "エラーはありません"));
+  const recent = state.errors.slice(-15).reverse();
+  for (const e of recent) er.append(el("li", "", `${fmtDate(toDate(e.at))} [${e.source}] ${e.message}`));
+  if (!recent.length) er.append(el("li", "", "エラーはありません✨"));
 }
 
-// ------------------------------------------------------------ 画面切り替え
+// ============================================================ 詳細シート
+function openSheet(it) {
+  const body = $("#sheet-body");
+  body.replaceChildren();
+  body.append(el("div", "sheet__grab"), badges(it, { showNew: false }), el("h2", "sheet__title", it.title));
+  if (["youtube", "stream"].includes(it.category)) {
+    const src = youtubeThumb(it.url);
+    if (src) { const img = el("img", "card__thumb"); img.alt = ""; img.src = src; body.append(img); }
+  }
+  const rows = el("ul", "sheet__rows");
+  const row = (k, v) => { if (!v) return; const li = el("li"); li.append(el("span", "", k), el("span", "", v)); rows.append(li); };
+  const w = whenText(it).replace(/^📅 /, "");
+  row("日時", it.event_start ? w : "");
+  row("掲載日", it.published ? fmtDate(toDate(it.published), false) : "");
+  for (const d of it.deadlines || []) {
+    const ds = toDate(d.start), de = toDate(d.end);
+    row(KIND_LABEL[d.kind] || "日時", ds && de ? `${fmtDate(ds)} 〜 ${fmtDate(de)}` : de ? `〜 ${fmtDate(de)}` : `${fmtDate(ds)} 〜`);
+  }
+  row("情報元", it.source_name);
+  row("取得日時", it.first_seen ? fmtDate(toDate(it.first_seen)) : "");
+  if (it.memo) row("メモ", it.memo);
+  // 公式ページの本文はメニュー等が混ざるので概要としては出さない
+  if (it.summary && !String(it.source_id || "").startsWith("starto_news")) row("概要", it.summary.slice(0, 160));
+  if (it.also?.length) row("ほかの記事", it.also.map((a) => a.source_name).join("、"));
+  body.append(rows);
+  if (it.deadlines?.length) body.append(el("p", "note", "※日時は自動で読み取っています。申し込み前に必ず情報元で確認してください。"));
+  if (it.deadlines?.length || ["ticket", "apply", "campaign"].includes(it.category)) body.append(segToggle(it, () => render()));
+
+  const act = el("div", "sheet__actions");
+  const link = (label, url, ghost) => { const u = safeUrl(url); if (!u) return; const a = el("a", "pill-btn" + (ghost ? " pill-btn--ghost" : ""), label); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; act.append(a); };
+  link("情報元を開く ↗", it.url);
+  link("番組・公式ページ ↗", it.related_url, true);
+  const ev = icsEvent(it);
+  if (ev) { const b = el("button", "pill-btn pill-btn--ghost", "📅 カレンダーに追加"); b.onclick = () => downloadIcs(it, ev); act.append(b); }
+  if (it.manual) {
+    const del = el("button", "pill-btn pill-btn--ghost", "🗑 削除");
+    del.onclick = () => { state.manual = state.manual.filter((m) => m.id !== it.id); LS.set("manual", state.manual); $("#sheet").close(); render(); };
+    act.append(del);
+  }
+  const close = el("button", "pill-btn pill-btn--ghost", "閉じる");
+  close.onclick = () => $("#sheet").close();
+  act.append(close);
+  body.append(act);
+  $("#sheet").showModal();
+}
+
+// カレンダー登録（.ics）。予定があれば予定、なければ一番近い締切
+function icsEvent(it) {
+  if (it.event_start) {
+    const s = toDate(it.event_start);
+    const e = toDate(it.event_end) || new Date(s.getTime() + (hasTime(it) ? 3600e3 : 86400e3));
+    return { s, e, allDay: !hasTime(it), title: it.title };
+  }
+  const nd = nextDeadline(it);
+  if (nd) return { s: nd.at, e: new Date(nd.at.getTime() + 1800e3), allDay: false, title: `【${KIND_LABEL[nd.kind] || ""}${nd.what}】${it.title}` };
+  return null;
+}
+function downloadIcs(it, ev) {
+  const utc = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const ymd = (d) => { const j = jst(d); return `${j.y}${pad(j.mo)}${pad(j.d)}`; };
+  const esc = (s) => String(s).replace(/[\\;,]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//hassun-radar//JA", "BEGIN:VEVENT",
+    `UID:${it.id}@hassun-radar`, `DTSTAMP:${utc(new Date())}`,
+    ev.allDay ? `DTSTART;VALUE=DATE:${ymd(ev.s)}` : `DTSTART:${utc(ev.s)}`,
+    ev.allDay ? `DTEND;VALUE=DATE:${ymd(new Date(Math.max(ev.e, ev.s.getTime() + 86400e3)))}` : `DTEND:${utc(ev.e)}`,
+    `SUMMARY:${esc(ev.title)}`, `DESCRIPTION:${esc(`${it.source_name || ""} ${safeUrl(it.url) || ""}`)}`];
+  if (safeUrl(it.url)) lines.push(`URL:${it.url}`);
+  if (!ev.allDay) lines.push("BEGIN:VALARM", "TRIGGER:-PT1H", "ACTION:DISPLAY", `DESCRIPTION:${esc(ev.title)}`, "END:VALARM");
+  lines.push("END:VEVENT", "END:VCALENDAR");
+  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar" });
+  const a = el("a"); a.href = URL.createObjectURL(blob); a.download = "hassun-radar.ics"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+// ============================================================ 演出
+function toast(text) {
+  const t = $("#toast");
+  t.textContent = text; t.hidden = false;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => (t.hidden = true), 2200);
+}
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = [getComputedStyle(document.documentElement).getPropertyValue("--oshi"), "#ff5fa2", "#ffd43b", "#4dabf7", "#69db7c"];
+  for (let i = 0; i < 40; i++) {
+    const c = el("i", "confetti");
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+    c.style.setProperty("--rot", (Math.random() * 720) + "deg");
+    c.style.animationDuration = (1.2 + Math.random() * 1.2) + "s";
+    c.style.animationDelay = (Math.random() * 0.25) + "s";
+    document.body.append(c);
+    setTimeout(() => c.remove(), 3000);
+  }
+}
+
+// ============================================================ 画面切り替え
 function render() {
-  renderNew();
-  renderSchedule();
-  renderDeadline();
-  renderStatus();
+  renderHome();
+  if (state.tab === "calendar") renderCalendar();
+  if (state.tab === "timeline") renderTimeline();
+  if (state.tab === "deadline") renderDeadline();
+  if (state.tab === "settings") renderSettings();
   updateBadge();
 }
 
@@ -345,35 +601,39 @@ function switchTab(tab) {
   state.tab = tab;
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === tab));
   document.querySelectorAll(".view").forEach((v) => (v.hidden = v.dataset.view !== tab));
+  render();
   window.scrollTo(0, 0);
 }
 
 function setupAddDialog() {
   const dlg = $("#add-dialog"), form = $("#add-form");
-  const sel = form.elements.category;
   const cats = { apply: "応募・観覧募集", ticket: "チケット", campaign: "キャンペーン・CM", stream: "配信", tv: "テレビ", event: "イベント", other: "その他" };
-  for (const [k, v] of Object.entries(cats)) { const o = el("option", "", v); o.value = k; sel.append(o); }
+  for (const [k, v] of Object.entries(cats)) { const o = el("option", "", v); o.value = k; form.elements.category.append(o); }
   $("#open-add").onclick = () => { form.reset(); dlg.showModal(); };
   dlg.addEventListener("close", () => {
     if (dlg.returnValue !== "ok") return;
     const f = form.elements;
     const iso = (v) => (v ? new Date(v).toISOString() : null);
     const deadlines = (f.start.value || f.end.value) ? [{ kind: f.category.value === "ticket" ? "sale" : "apply", label: "手動入力", start: iso(f.start.value), end: iso(f.end.value) }] : [];
-    state.manual.unshift({
-      id: "manual-" + Date.now(), manual: true, title: f.title.value, url: f.url.value, category: f.category.value,
-      memo: f.memo.value, deadlines, first_seen: new Date().toISOString(),
-    });
+    state.manual.unshift({ id: "manual-" + Date.now(), manual: true, title: f.title.value, url: f.url.value, category: f.category.value, memo: f.memo.value, deadlines, first_seen: new Date().toISOString() });
     LS.set("manual", state.manual);
+    toast("追加しました");
     render();
   });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  applyTheme(LS.get("oshi", SWATCHES[0][1]));
   document.querySelectorAll(".tab").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
+  document.querySelectorAll("[data-goto]").forEach((b) => (b.onclick = () => switchTab(b.dataset.goto)));
   $("#reload").onclick = load;
-  $("#q").addEventListener("input", (e) => { state.q = e.target.value; renderNew(); });
+  $("#q").addEventListener("input", (e) => { state.q = e.target.value; renderTimeline(); });
   $("#hide-done").checked = LS.get("hideDone", false);
   $("#hide-done").onchange = (e) => { LS.set("hideDone", e.target.checked); renderDeadline(); };
+  $("#cal-prev").onclick = () => { let [y, m] = state.calMonth; m--; if (m < 1) { m = 12; y--; } state.calMonth = [y, m]; renderCalendar(); };
+  $("#cal-next").onclick = () => { let [y, m] = state.calMonth; m++; if (m > 12) { m = 1; y++; } state.calMonth = [y, m]; renderCalendar(); };
+  // シートの外側タップで閉じる
+  for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   setupAddDialog();
   load();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>はっすんレーダー</title>
   <meta name="description" content="大橋和也さん・なにわ男子の公式情報、出演予定、応募締切をまとめて確認できる非公式ファンツール">
-  <meta name="theme-color" content="#1f2a44">
+  <meta name="theme-color" content="#ff9f1c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -13,90 +13,137 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
-    <div class="top__row">
-      <h1 class="top__title">はっすんレーダー</h1>
-      <button id="reload" class="icon-btn" aria-label="再読み込み" title="再読み込み">↻</button>
+  <header class="hero" id="hero">
+    <div class="hero__row">
+      <div>
+        <p class="hero__greet" id="greet">こんにちは</p>
+        <h1 class="hero__title">はっすんレーダー</h1>
+      </div>
+      <button id="reload" class="hero__btn" aria-label="最新の情報を読み込む">↻</button>
     </div>
-    <p class="top__sub"><span id="updated">読み込み中…</span></p>
+    <p class="hero__sub" id="updated">読み込み中…</p>
   </header>
 
   <main id="main">
-    <section id="view-new" class="view" data-view="new">
-      <div class="toolbar">
-        <input id="q" type="search" placeholder="キーワードで絞り込み" aria-label="キーワード検索">
-        <div class="chips" id="chips"></div>
+    <!-- ホーム -->
+    <section class="view" data-view="home">
+      <div id="home-big"></div>
+      <div class="sec">
+        <div class="sec__head"><h2 class="sec__title">📺 今日のはっすん</h2><span class="sec__aside" id="today-label"></span></div>
+        <div id="home-today"></div>
       </div>
-      <ul class="list" id="list-new"></ul>
+      <div class="sec">
+        <div class="sec__head"><h2 class="sec__title">⏰ 締切が近いチャンス</h2><button class="link" data-goto="deadline">すべて見る</button></div>
+        <div class="hscroll" id="home-chance"></div>
+      </div>
+      <div class="sec">
+        <div class="sec__head"><h2 class="sec__title">🗓 今週のスケジュール</h2><button class="link" data-goto="calendar">カレンダー</button></div>
+        <div class="week" id="home-week"></div>
+      </div>
+      <div class="sec">
+        <div class="sec__head"><h2 class="sec__title">✨ 新着</h2><button class="link" data-goto="timeline">もっと見る</button></div>
+        <ul class="tl" id="home-new"></ul>
+      </div>
     </section>
 
-    <section id="view-schedule" class="view" data-view="schedule" hidden>
-      <div class="toolbar">
-        <div class="chips" id="chips-schedule"></div>
+    <!-- カレンダー -->
+    <section class="view" data-view="calendar" hidden>
+      <div class="cal">
+        <div class="cal__head">
+          <button class="cal__nav" id="cal-prev" aria-label="前の月">‹</button>
+          <h2 class="cal__month" id="cal-month"></h2>
+          <button class="cal__nav" id="cal-next" aria-label="次の月">›</button>
+        </div>
+        <div class="cal__grid cal__dow"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+        <div class="cal__grid" id="cal-grid"></div>
+        <div class="legend" id="cal-legend"></div>
       </div>
-      <div id="list-schedule"></div>
+      <div class="sec">
+        <div class="sec__head"><h2 class="sec__title" id="cal-day-title"></h2></div>
+        <ul class="tl" id="cal-day-list"></ul>
+      </div>
     </section>
 
-    <section id="view-deadline" class="view" data-view="deadline" hidden>
-      <div class="toolbar">
-        <label class="switch"><input type="checkbox" id="hide-done"> 申込済み・見送りを隠す</label>
-        <button class="btn btn--small" id="open-add">＋ 手動で追加</button>
-      </div>
-      <ul class="list" id="list-deadline"></ul>
+    <!-- タイムライン -->
+    <section class="view" data-view="timeline" hidden>
+      <input id="q" class="search" type="search" placeholder="🔍 キーワードで探す" aria-label="キーワード検索">
+      <div class="chips" id="chips"></div>
+      <div id="timeline"></div>
     </section>
 
-    <section id="view-status" class="view" data-view="status" hidden>
-      <h2 class="h2">情報源の状態</h2>
-      <ul class="status" id="sources"></ul>
-      <h2 class="h2">自動取得していない情報源</h2>
-      <ul class="status" id="unavailable"></ul>
-      <h2 class="h2">最近のエラー</h2>
-      <ul class="status" id="errors"></ul>
-      <h2 class="h2">このアプリについて</h2>
-      <p class="note">
-        大橋和也さん・なにわ男子の情報を公開情報から自動で集める<strong>非公式</strong>ファンツールです。
-        「公式」は事務所・公式チャンネルの情報、「報道」はニュース記事、「未確認」は手動追加などの裏付けのない情報です。
-        日時は自動抽出のため、<strong>申し込み前に必ず情報元で確認してください</strong>。
-        申込状態や手動追加した情報はこの端末の中だけに保存され、外部には送信されません。
-      </p>
+    <!-- 締切 -->
+    <section class="view" data-view="deadline" hidden>
+      <div class="stats" id="stats"></div>
+      <div class="row-between">
+        <label class="switch"><input type="checkbox" id="hide-done"><span>申込済・見送りを隠す</span></label>
+        <button class="pill-btn" id="open-add">＋ 自分で追加</button>
+      </div>
+      <ul class="dlist" id="list-deadline"></ul>
+    </section>
+
+    <!-- 設定 -->
+    <section class="view" data-view="settings" hidden>
+      <div class="sec">
+        <h2 class="sec__title">🎨 推し色を選ぶ</h2>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div class="sec">
+        <h2 class="sec__title">📡 情報源の状態</h2>
+        <ul class="status" id="sources"></ul>
+      </div>
+      <div class="sec">
+        <h2 class="sec__title">🚫 自動では集めていない情報源</h2>
+        <ul class="status" id="unavailable"></ul>
+      </div>
+      <div class="sec">
+        <h2 class="sec__title">📝 最近のエラー</h2>
+        <ul class="status" id="errors"></ul>
+      </div>
+      <div class="sec">
+        <h2 class="sec__title">ℹ️ このアプリについて</h2>
+        <p class="note">
+          大橋和也さん・なにわ男子の情報を公開情報から自動で集める<strong>非公式</strong>ファンツールです。
+          「公式」は事務所・公式チャンネル、「報道」はニュース記事、「未確認」は自分で追加した情報です。
+          日時は自動で読み取っているため、<strong>申し込み前に必ず情報元で確認してください</strong>。
+          申込状態・自分で追加した情報・推し色はこの端末の中だけに保存され、外部には送信されません。
+        </p>
+      </div>
     </section>
   </main>
 
   <nav class="tabs" role="tablist">
-    <button class="tab is-active" data-tab="new" role="tab">🆕<span>新着</span></button>
-    <button class="tab" data-tab="schedule" role="tab">📅<span>予定</span></button>
-    <button class="tab" data-tab="deadline" role="tab">⏰<span>締切</span><b id="badge-deadline" class="tab__badge" hidden></b></button>
-    <button class="tab" data-tab="status" role="tab">⚙️<span>状態</span></button>
+    <button class="tab is-active" data-tab="home" role="tab"><i>🏠</i><span>ホーム</span></button>
+    <button class="tab" data-tab="calendar" role="tab"><i>🗓</i><span>カレンダー</span></button>
+    <button class="tab" data-tab="timeline" role="tab"><i>✨</i><span>タイムライン</span></button>
+    <button class="tab" data-tab="deadline" role="tab"><i>⏰</i><span>締切</span><b id="badge-deadline" class="tab__badge" hidden></b></button>
+    <button class="tab" data-tab="settings" role="tab"><i>⚙️</i><span>設定</span></button>
   </nav>
 
-  <dialog id="add-dialog">
-    <form method="dialog" id="add-form">
-      <h2 class="h2">手動で追加</h2>
-      <p class="note">SNSで見つけた応募情報などを登録できます（この端末にのみ保存・「未確認」扱い）。</p>
-      <label>タイトル<input name="title" required maxlength="120"></label>
+  <!-- 詳細シート -->
+  <dialog id="sheet" class="sheet">
+    <div class="sheet__inner" id="sheet-body"></div>
+  </dialog>
+
+  <!-- 手動追加 -->
+  <dialog id="add-dialog" class="sheet">
+    <form method="dialog" id="add-form" class="sheet__inner">
+      <div class="sheet__grab"></div>
+      <h2 class="sec__title">＋ 自分で追加</h2>
+      <p class="note">SNSで見つけた応募情報などを登録できます（この端末にだけ保存・「未確認」として表示）。</p>
+      <label>タイトル<input name="title" required maxlength="120" placeholder="例：〇〇キャンペーン プレゼント応募"></label>
       <label>URL<input name="url" type="url" placeholder="https://"></label>
       <label>カテゴリ<select name="category"></select></label>
       <label>受付開始<input name="start" type="datetime-local"></label>
       <label>締切<input name="end" type="datetime-local"></label>
       <label>メモ<input name="memo" maxlength="200"></label>
-      <div class="dialog__actions">
-        <button value="cancel" class="btn btn--ghost" formnovalidate>やめる</button>
-        <button value="ok" class="btn">追加</button>
+      <div class="sheet__actions">
+        <button value="cancel" class="pill-btn pill-btn--ghost" formnovalidate>やめる</button>
+        <button value="ok" class="pill-btn">追加する</button>
       </div>
     </form>
   </dialog>
 
-  <template id="tpl-card">
-    <li class="card">
-      <div class="card__meta"></div>
-      <a class="card__title" target="_blank" rel="noopener noreferrer"></a>
-      <p class="card__when"></p>
-      <ul class="card__deadlines"></ul>
-      <p class="card__summary"></p>
-      <div class="card__foot"></div>
-    </li>
-  </template>
-
+  <div id="toast" class="toast" hidden></div>
   <script src="app.js"></script>
 </body>
 </html>

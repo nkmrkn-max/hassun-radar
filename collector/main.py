@@ -193,8 +193,6 @@ def run(talent_id: str = "ohashi", use_detail: bool = True) -> dict:
                         log_error(src["id"], f"詳細ページ取得失敗 {durl}: {e}", "detail")
                 if cache:
                     deadlines += cache["deadlines"]
-                    if not item["summary"] and src["type"] == "starto_news":
-                        item["summary"] = cache["summary"][:200]
             uniq = {}
             for d in deadlines:
                 uniq[(d["kind"], d["start"], d["end"])] = d
