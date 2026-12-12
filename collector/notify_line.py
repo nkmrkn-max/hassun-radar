@@ -86,8 +86,8 @@ def todays_appearances(items: list[dict], now: datetime) -> list[dict]:
     return sorted(out, key=lambda x: x["event_start"])
 
 
-def build_message(new_items: list[dict], reminders: list, now: datetime, app_url: str, today: list[dict] | None = None) -> str:
-    lines = ["【はっすんレーダー】"]
+def build_message(new_items: list[dict], reminders: list, now: datetime, app_url: str, today: list[dict] | None = None, app_name: str = "今日も、はっすん。") -> str:
+    lines = [f"【{app_name}】"]
     if today:
         lines.append("")
         lines.append(f"📺 今日（{now.month}/{now.day}）の出演・掲載")
@@ -177,7 +177,7 @@ def run(talent_id: str = "ohashi", dry_run: bool = False) -> None:
         commit(False)
         return
 
-    msg = build_message(new_items, reminders, now, app_url, today)
+    msg = build_message(new_items, reminders, now, app_url, today, talent.get("app_name", "今日も、はっすん。"))
     day, month = now.strftime("%Y-%m-%d"), now.strftime("%Y-%m")
     if st["daily"].get(day, 0) >= conf.get("max_push_per_day", 6) or st["monthly"].get(month, 0) >= conf.get("monthly_push_limit", 180):
         _log_error("送信上限（1日または1か月）に達したため通知を見送りました")

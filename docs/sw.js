@@ -1,5 +1,5 @@
 /* オフラインでも最後に読み込んだ情報を表示するためのService Worker */
-const CACHE = "hassun-radar-v4";
+const CACHE = "hassun-radar-v5";
 const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
