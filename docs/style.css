@@ -41,7 +41,7 @@ a { color: var(--oshi-deep); }
 }
 .hero::after { /* レーダーの波紋 */
   content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%;
-  background: radial-gradient(circle, transparent 30%, rgba(255,255,255,.18) 31%, transparent 33%, transparent 50%, rgba(255,255,255,.14) 51%, transparent 53%, transparent 70%, rgba(255,255,255,.1) 71%, transparent 73%);
+  background: radial-gradient(circle, transparent 30%, rgba(255,255,255,.12) 31%, transparent 33%, transparent 50%, rgba(255,255,255,.14) 51%, transparent 53%, transparent 70%, rgba(255,255,255,.1) 71%, transparent 73%);
   animation: pulse 6s ease-in-out infinite;
 }
 @keyframes pulse { 50% { transform: scale(1.08); } }
@@ -239,3 +239,16 @@ main { max-width: 720px; margin: 0 auto; padding: 14px 14px 0; }
 .dl-rows li { flex-wrap: wrap; }
 .dl-rows li.is-on b, .dl-rows li.is-on span { color: var(--official); font-weight: 700; }
 .dl-link { font-weight: 700; white-space: nowrap; }
+
+/* オリジナルの飾り */
+.art--hero { position: absolute; right: 0; top: 0; width: 62%; max-width: 330px; height: 100%; z-index: 0; pointer-events: none; }
+.art--empty { display: block; width: 92px; height: auto; margin: 0 auto 6px; }
+.empty__text { display: block; }
+.big { position: relative; overflow: hidden; }
+.art--corner { position: absolute; right: 6px; top: 4px; width: 64px; pointer-events: none; }
+.float { animation: float 5s ease-in-out infinite; transform-box: fill-box; }
+.twinkle { animation: twinkle 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.d2 { animation-delay: -1.3s; } .d3 { animation-delay: -2.4s; }
+@keyframes float { 50% { translate: 0 -4px; } }
+@keyframes twinkle { 50% { opacity: .25; scale: .7; } }
+@media (prefers-reduced-motion: reduce) { .float, .twinkle { animation: none; } }

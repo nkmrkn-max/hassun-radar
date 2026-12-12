@@ -115,6 +115,50 @@ function uniqBy(list, keyFn) {
   return list.filter((x) => { const k = keyFn(x); if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
+// ============================================================ オリジナルの飾り（本人には似せない記号的なモチーフのみ）
+const SHAPE = {
+  leaf: '<path d="M0 0C6-10 18-10 24 0C18 10 6 10 0 0Z"/><path d="M2 0H21" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.2" stroke-linecap="round"/>',
+  heart: '<path d="M10 18C-6 8 2-4 10 4C18-4 26 8 10 18Z"/>',
+  sparkle: '<path d="M10 0L12.4 7.6L20 10L12.4 12.4L10 20L7.6 12.4L0 10L7.6 7.6Z"/>',
+};
+const use = (name, x, y, { s = 1, r = 0, o = 1, cls = "", fill = "" } = {}) =>
+  `<g class="${cls}" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" opacity="${o}"${fill ? ` fill="${fill}"` : ""}>${SHAPE[name]}</g>`;
+const ART = {
+  hero: `<svg viewBox="0 0 220 150" aria-hidden="true" fill="#fff">
+    ${use("leaf", 18, 112, { s: 1.5, r: -32, o: .28, cls: "float" })}
+    ${use("leaf", 150, 18, { s: 1.2, r: 38, o: .3, cls: "float d2" })}
+    ${use("leaf", 176, 124, { s: 1.1, r: -8, o: .25, cls: "float d3" })}
+    ${use("heart", 66, 22, { s: .9, o: .42, cls: "float d2" })}
+    ${use("heart", 118, 100, { s: .7, o: .35, cls: "float" })}
+    ${use("sparkle", 96, 50, { s: 1, o: .9, cls: "twinkle" })}
+    ${use("sparkle", 196, 64, { s: .7, o: .85, cls: "twinkle d2" })}
+    ${use("sparkle", 40, 58, { s: .55, o: .8, cls: "twinkle d3" })}
+    ${use("sparkle", 140, 70, { s: .4, o: .7, cls: "twinkle" })}
+  </svg>`,
+  empty: `<svg viewBox="0 0 120 92" aria-hidden="true">
+    <ellipse cx="60" cy="84" rx="42" ry="6" style="fill:var(--oshi-soft)"/>
+    <circle cx="60" cy="44" r="30" style="fill:var(--oshi)"/>
+    <circle cx="60" cy="44" r="21" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>
+    <circle cx="60" cy="44" r="12" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>
+    ${use("heart", 50, 35, { s: 1, fill: "#fff" })}
+    <g style="fill:var(--oshi)">${use("leaf", 24, 80, { s: 1.1, r: -40 })}${use("leaf", 96, 80, { s: 1.1, r: -140 })}</g>
+    ${use("sparkle", 92, 6, { s: .8, fill: "#ffd43b", cls: "twinkle" })}
+    ${use("sparkle", 16, 20, { s: .55, fill: "#ffd43b", cls: "twinkle d2" })}
+  </svg>`,
+  corner: `<svg viewBox="0 0 70 50" aria-hidden="true" style="fill:var(--oshi)">
+    ${use("sparkle", 40, 4, { s: .9, o: .9, cls: "twinkle" })}
+    ${use("sparkle", 22, 22, { s: .5, o: .6, cls: "twinkle d2" })}
+    ${use("heart", 50, 28, { s: .6, o: .45 })}
+  </svg>`,
+};
+// 固定の文字列（利用者のデータは含まない）だけを SVG として組み立てる
+function art(name, cls) {
+  const doc = new DOMParser().parseFromString(ART[name].replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '), "image/svg+xml");
+  const svg = document.importNode(doc.documentElement, true);
+  svg.setAttribute("class", cls || `art art--${name}`);
+  return svg;
+}
+
 // ============================================================ 部品
 function badges(it, { showNew = true } = {}) {
   const box = el("div", "card__meta");
@@ -206,7 +250,12 @@ function tlItem(it, opts) {
   return li;
 }
 
-function emptyLi(text) { return el("li", "empty", text); }
+function emptyBox(tag, text) {
+  const e = el(tag, "empty");
+  e.append(art("empty"), el("span", "empty__text", text));
+  return e;
+}
+function emptyLi(text) { return emptyBox("li", text); }
 
 // ============================================================ ホーム
 function renderHome() {
@@ -230,7 +279,7 @@ function renderHome() {
     else cnt.append(el("div", "big__unit", "あと"), el("div", "big__num", String(days)), el("div", "big__unit", "日"));
     const txt = el("div");
     txt.append(el("p", "big__label", `${catOf(big)[0]} 次のビッグイベント`), el("p", "big__title", big.title), el("p", "big__date", whenText(big)));
-    b.append(cnt, txt);
+    b.append(cnt, txt, art("corner"));
     b.onclick = () => openSheet(big);
     box.append(b);
   }
@@ -282,7 +331,7 @@ function renderHome() {
     c.onclick = () => openSheet(it);
     hs.append(c);
   }
-  if (!chances.length) hs.append(el("div", "empty", "いま受付中の締切はありません🍵"));
+  if (!chances.length) hs.append(emptyBox("div", "いま受付中の締切はありません🍵"));
 
   // 今週
   const wk = $("#home-week");
@@ -409,7 +458,7 @@ function renderTimeline() {
     }
     ul.append(tlItem(it));
   }
-  if (!list.length) root.append(el("p", "empty", "該当する情報はありません"));
+  if (!list.length) root.append(emptyBox("p", "該当する情報はありません"));
 }
 
 // ============================================================ 締切
@@ -668,6 +717,7 @@ function setupAddDialog() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  $("#hero").prepend(art("hero"));
   applyTheme(LS.get("oshi", SWATCHES[0][1]));
   document.querySelectorAll(".tab").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
   document.querySelectorAll("[data-goto]").forEach((b) => (b.onclick = () => switchTab(b.dataset.goto)));
