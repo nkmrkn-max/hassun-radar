@@ -1,6 +1,10 @@
 # 開発状況・課題・費用の記録
 
-最終更新：2026-12-12（初版）
+最終更新：2026-12-12
+
+- 公開URL：https://nkmrkn-max.github.io/hassun-radar/
+- リポジトリ：https://github.com/nkmrkn-max/hassun-radar（Public）
+- GitHub Actions での自動収集：初回手動実行で成功（161件）。以後は毎時実行
 
 ## 段階ごとの進み具合
 
