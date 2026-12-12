@@ -20,13 +20,19 @@ const state = {
 const $ = (s, el = document) => el.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-// ------------------------------------------------------------ 日付ユーティリティ
+// ------------------------------------------------------------ 日付ユーティリティ（常に日本時間で表示）
 const toDate = (s) => (s ? new Date(s) : null);
 const pad = (n) => String(n).padStart(2, "0");
+const JST_OFFSET = 9 * 3600 * 1000;
+function jst(d) {
+  const x = new Date(d.getTime() + JST_OFFSET);
+  return { y: x.getUTCFullYear(), mo: x.getUTCMonth() + 1, d: x.getUTCDate(), w: x.getUTCDay(), h: x.getUTCHours(), mi: x.getUTCMinutes() };
+}
 function fmtDate(d, withTime = true) {
   if (!d) return "";
-  const base = `${d.getMonth() + 1}/${d.getDate()}(${WEEK[d.getDay()]})`;
-  return withTime ? `${base} ${pad(d.getHours())}:${pad(d.getMinutes())}` : base;
+  const j = jst(d);
+  const base = `${j.mo}/${j.d}(${WEEK[j.w]})`;
+  return withTime ? `${base} ${pad(j.h)}:${pad(j.mi)}` : base;
 }
 function fmtLeft(ms) {
   const m = Math.floor(ms / 60000);
@@ -35,7 +41,12 @@ function fmtLeft(ms) {
   if (h < 48) return `あと${h}時間`;
   return `あと${Math.floor(h / 24)}日`;
 }
-const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dayKey = (d) => { const j = jst(d); return `${j.y}-${pad(j.mo)}-${pad(j.d)}`; };
+// 日本時間の今日0時
+function todayStartJST() {
+  const j = jst(new Date());
+  return new Date(Date.UTC(j.y, j.mo - 1, j.d) - JST_OFFSET);
+}
 const hasTime = (s) => s && !/T00:00:00/.test(s);
 
 // ------------------------------------------------------------ データ読み込み
@@ -202,7 +213,8 @@ function renderNew() {
     .filter(f)
     .filter((it) => !q || (it.title + " " + (it.summary || "") + " " + (it.source_name || "")).toLowerCase().includes(q))
     .sort((a, b) =>
-      (b.first_seen || "").slice(0, 16).localeCompare((a.first_seen || "").slice(0, 16)) ||
+      (b.first_seen || "").slice(0, 13).localeCompare((a.first_seen || "").slice(0, 13)) ||
+      (b.importance || 0) - (a.importance || 0) ||
       (b.published || b.event_start || "").localeCompare(a.published || a.event_start || ""));
   const ul = $("#list-new");
   ul.replaceChildren(...list.slice(0, 200).map((it) => card(it)));
@@ -223,7 +235,7 @@ const SCHED_FILTERS = [
 function renderSchedule() {
   renderChips($("#chips-schedule"), SCHED_FILTERS, state.schedFilter, (k) => { state.schedFilter = k; LS.set("schedFilter", k); renderSchedule(); });
   const f = (SCHED_FILTERS.find((x) => x[0] === state.schedFilter) || SCHED_FILTERS[0])[2];
-  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const today = todayStartJST();
   const seen = new Set();
   const list = allItems()
     .filter((it) => it.event_start)
