@@ -1,6 +1,6 @@
 /* はっすんレーダー：明るく、見やすく。推し色（--oshi）は設定で変えられる */
 :root {
-  --oshi: #ff9f1c;
+  --oshi: #1f9d55;
   --oshi-soft: color-mix(in srgb, var(--oshi) 16%, white);
   --oshi-mid: color-mix(in srgb, var(--oshi) 45%, white);
   --oshi-deep: color-mix(in srgb, var(--oshi) 75%, black);
@@ -35,7 +35,7 @@ a { color: var(--oshi-deep); }
 /* ヘッダー */
 .hero {
   position: relative; overflow: hidden;
-  background: linear-gradient(135deg, var(--oshi) 0%, color-mix(in srgb, var(--oshi) 60%, #ff5fa2) 100%);
+  background: linear-gradient(135deg, var(--oshi) 0%, color-mix(in srgb, var(--oshi) 55%, #b7e36a) 100%);
   color: #fff; padding: calc(14px + env(safe-area-inset-top)) 18px 22px;
   border-radius: 0 0 28px 28px;
 }
