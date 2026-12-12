@@ -57,7 +57,8 @@ def fetch_text(url: str, timeout: int = 25, retries: int = 2, headers: dict | No
                 break  # 再試行しても無駄なエラー
         except Exception as e:  # noqa: BLE001 ネットワークエラー全般
             last_err = FetchError(f"{type(e).__name__}: {e}: {url}")
-        time.sleep(2 * (attempt + 1))
+        if attempt < retries:
+            time.sleep(3 * (attempt + 1))
     raise last_err or FetchError(url)
 
 

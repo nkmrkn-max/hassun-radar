@@ -59,7 +59,8 @@ MEDIA = "{http://search.yahoo.com/mrss/}"
 def fetch_youtube(src: dict, talent: dict) -> list[dict]:
     """YouTube チャンネルの公開RSS（APIキー不要）"""
     url = f"https://www.youtube.com/feeds/videos.xml?channel_id={src['channel_id']}"
-    root = ET.fromstring(fetch_text(url))
+    # YouTube のRSSは一時的に 5xx を返すことがあるため、間隔を空けて多めに再試行する
+    root = ET.fromstring(fetch_text(url, retries=4))
     items = []
     for e in root.findall(f"{ATOM}entry"):
         vid = e.findtext(f"{YT}videoId") or ""
