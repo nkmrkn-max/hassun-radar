@@ -47,6 +47,24 @@
    "source": "starto_live",
    "kind": "fetch",
    "message": "FetchError: HTTP 503 Service Unavailable: https://starto.jp/s/p/live?ct=concert&list%5B%5D=56&artist=56"
+  },
+  {
+   "at": "2026-12-15T01:57:58+09:00",
+   "source": "starto_news",
+   "kind": "fetch",
+   "message": "FetchError: HTTP 503 Service Unavailable: https://starto.jp/s/p/news/list?tag=56&list%5B%5D=56&artist=56"
+  },
+  {
+   "at": "2026-12-15T01:57:58+09:00",
+   "source": "starto_media",
+   "kind": "fetch",
+   "message": "FetchError: HTTP 503 Service Unavailable: https://starto.jp/s/p/api/list/media?dy=202612&list%5B%5D=56&rw=3000"
+  },
+  {
+   "at": "2026-12-15T01:57:58+09:00",
+   "source": "starto_live",
+   "kind": "fetch",
+   "message": "FetchError: HTTP 503 Service Unavailable: https://starto.jp/s/p/live?ct=concert&list%5B%5D=56&artist=56"
   }
  ]
 }
