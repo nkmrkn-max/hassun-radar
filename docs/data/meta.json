@@ -6,7 +6,7 @@
   "nickname": "はっすん",
   "group": "なにわ男子"
  },
- "generated_at": "2026-12-15T09:32:24+09:00",
+ "generated_at": "2026-12-15T12:02:18+09:00",
  "sources": [
   {
    "id": "starto_news",
@@ -15,16 +15,16 @@
    "ok": true,
    "count": 10,
    "fetched": 10,
-   "elapsed_sec": 0.7
+   "elapsed_sec": 3.2
   },
   {
    "id": "starto_media",
    "name": "STARTO ENTERTAINMENT 公式スケジュール",
    "reliability": "official",
    "ok": true,
-   "count": 60,
-   "fetched": 60,
-   "elapsed_sec": 10.1
+   "count": 61,
+   "fetched": 61,
+   "elapsed_sec": 14.4
   },
   {
    "id": "starto_live",
@@ -33,7 +33,7 @@
    "ok": true,
    "count": 2,
    "fetched": 2,
-   "elapsed_sec": 3.6
+   "elapsed_sec": 3.4
   },
   {
    "id": "youtube_naniwa",
@@ -42,7 +42,7 @@
    "ok": true,
    "count": 15,
    "fetched": 15,
-   "elapsed_sec": 0.9
+   "elapsed_sec": 0.3
   },
   {
    "id": "gnews_self",
@@ -51,15 +51,15 @@
    "ok": true,
    "count": 39,
    "fetched": 100,
-   "elapsed_sec": 0.6
+   "elapsed_sec": 0.5
   },
   {
    "id": "gnews_apply",
    "name": "Googleニュース（なにわ男子 応募・キャンペーン）",
    "reliability": "press",
    "ok": true,
-   "count": 12,
-   "fetched": 36,
+   "count": 11,
+   "fetched": 34,
    "elapsed_sec": 1.3
   }
  ],
@@ -89,8 +89,8 @@
   "unverified": "未確認"
  },
  "counts": {
-  "total": 214,
-  "new": 1
+  "total": 216,
+  "new": 2
  },
  "unavailable_sources": [
   {
