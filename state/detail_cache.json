@@ -1,6 +1,6 @@
 {
  "https://starto.jp/s/p/live/10631?tab=ticket": {
-  "fetched_at": "2026-12-19T10:23:09+09:00",
+  "fetched_at": "2026-12-19T13:56:30+09:00",
   "deadlines": [
    {
     "kind": "apply",
@@ -15,10 +15,10 @@
     "end": null
    },
    {
-    "kind": "apply",
-    "label": "◆入場整理券の申込みスケジュール(予定) チケットをお持ちの方(代表者様・同行者様):12/21(月)~",
-    "start": "2026-12-21T00:00:00+09:00",
-    "end": null
+    "kind": "sale",
+    "label": "グッズ販売時間 2026.12.29(火) 10:00-20:00",
+    "start": "2026-12-29T10:00:00+09:00",
+    "end": "2026-12-29T20:00:00+09:00"
    },
    {
     "kind": "order",
@@ -30,7 +30,7 @@
   "summary": "公演情報\n CONCERT/STAGE\n CONCERT \n COUNTDOWN CONCERT 2026-2027 STARTO to WORLD \n 司会：櫻井翔\n NEWS\n Hey! Say! JUMP \n Kis-My-Ft2\n 中島健人\n A.B.C-Z\n King & Prince\n SixTONES\n Snow Man\n なにわ男子\n Travis Japan\n Aぇ! group\n ふぉ～ゆ～\n KEY TO LIT \n [21:45～22:15…COUNTDOWNジュニアライブ]\nACEes、B&ZAI、Howzit、他ジュニア\n [21:45～22:15…COUNTDOWNジュニアライブ]\nACEes、B&ZAI、Howzit、他ジュニア\n SCHEDULE \n TICKET \n GOODS \n SCHEDULE \n TICKET \n 【会員チケット】 \n ファミリー"
  },
  "https://starto.jp/s/p/live/10617?tab=ticket": {
-  "fetched_at": "2026-12-19T10:23:09+09:00",
+  "fetched_at": "2026-12-19T13:56:30+09:00",
   "deadlines": [
    {
     "kind": "sale",
