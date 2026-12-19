@@ -1,6 +1,6 @@
 {
  "https://starto.jp/s/p/live/10631?tab=ticket": {
-  "fetched_at": "2026-12-19T05:55:16+09:00",
+  "fetched_at": "2026-12-19T10:23:09+09:00",
   "deadlines": [
    {
     "kind": "apply",
@@ -30,7 +30,7 @@
   "summary": "公演情報\n CONCERT/STAGE\n CONCERT \n COUNTDOWN CONCERT 2026-2027 STARTO to WORLD \n 司会：櫻井翔\n NEWS\n Hey! Say! JUMP \n Kis-My-Ft2\n 中島健人\n A.B.C-Z\n King & Prince\n SixTONES\n Snow Man\n なにわ男子\n Travis Japan\n Aぇ! group\n ふぉ～ゆ～\n KEY TO LIT \n [21:45～22:15…COUNTDOWNジュニアライブ]\nACEes、B&ZAI、Howzit、他ジュニア\n [21:45～22:15…COUNTDOWNジュニアライブ]\nACEes、B&ZAI、Howzit、他ジュニア\n SCHEDULE \n TICKET \n GOODS \n SCHEDULE \n TICKET \n 【会員チケット】 \n ファミリー"
  },
  "https://starto.jp/s/p/live/10617?tab=ticket": {
-  "fetched_at": "2026-12-19T05:55:16+09:00",
+  "fetched_at": "2026-12-19T10:23:09+09:00",
   "deadlines": [
    {
     "kind": "sale",
@@ -45,9 +45,10 @@
    },
    {
     "kind": "sale",
-    "label": "https://t.pia.jp/help/ 2026.12.19 10:00 発売",
-    "start": "2026-12-19T10:00:00+09:00",
+    "label": "https://t.pia.jp/help/ 発売中",
+    "start": null,
     "end": null,
+    "onsale": true,
     "target": "東京公演",
     "vendor": "チケットぴあ",
     "url": "https://w.pia.jp/p/naniwadanshi2627ip-t/",
@@ -66,6 +67,6 @@
     "end": "2027-01-22T23:00:00+09:00"
    }
   ],
-  "summary": "公演情報\n CONCERT/STAGE\n CONCERT \n なにわ男子 DOME LIVE 2026-2027 「ND⁵⁺」 ～あけおめぇ 初夢ぇ Stay with MEE～ \nなにわ男子\n SCHEDULE \n TICKET \n GOODS \n SCHEDULE \n TICKET \n 【会員チケット】 \n ファミリークラブ会員チケット \n11,000円(税込)\n 【一般チケット】 \n 一般チケット(プレイガイド) \n11,500円(税込)\n 発売中\n 【大阪公演】 \n＜全席指定／車イス＞\n■チケットぴあ\n https://w.pia.jp/p/naniwadanshi2627ip-o/\n お問い合わせ\n■チケットぴあ\n https://t.pia.jp/help/ \n 2026.12.19 10:00 発売\n 【東京公演】 \n＜全席指定／車イス＞\n■チケットぴあ\n https://w"
+  "summary": "公演情報\n CONCERT/STAGE\n CONCERT \n なにわ男子 DOME LIVE 2026-2027 「ND⁵⁺」 ～あけおめぇ 初夢ぇ Stay with MEE～ \nなにわ男子\n SCHEDULE \n TICKET \n GOODS \n SCHEDULE \n TICKET \n 【会員チケット】 \n ファミリークラブ会員チケット \n11,000円(税込)\n 【一般チケット】 \n 一般チケット(プレイガイド) \n11,500円(税込)\n 発売中\n 【大阪公演】 \n＜全席指定／車イス＞\n■チケットぴあ\n https://w.pia.jp/p/naniwadanshi2627ip-o/\n お問い合わせ\n■チケットぴあ\n https://t.pia.jp/help/ \n 発売中\n 【東京公演】 \n＜全席指定／車イス＞\n■チケットぴあ\n https://w.pia.jp/p/naniwa"
  }
 }
