@@ -6,7 +6,7 @@
   "nickname": "はっすん",
   "group": "なにわ男子"
  },
- "generated_at": "2026-12-20T16:17:41+09:00",
+ "generated_at": "2026-12-20T17:57:53+09:00",
  "sources": [
   {
    "id": "starto_news",
@@ -15,7 +15,7 @@
    "ok": true,
    "count": 8,
    "fetched": 10,
-   "elapsed_sec": 3.6
+   "elapsed_sec": 0.7
   },
   {
    "id": "starto_media",
@@ -24,7 +24,7 @@
    "ok": true,
    "count": 76,
    "fetched": 76,
-   "elapsed_sec": 9.5
+   "elapsed_sec": 7.7
   },
   {
    "id": "starto_live",
@@ -39,9 +39,10 @@
    "id": "youtube_naniwa",
    "name": "なにわ男子 公式YouTube",
    "reliability": "official",
-   "ok": false,
-   "count": 0,
-   "error": "HTTP 503 Service Unavailable: https://www.youtube.com/feeds/videos.xml?channel_id=UCDtVdj7sm41Ysg3XSiSUH3w"
+   "ok": true,
+   "count": 15,
+   "fetched": 15,
+   "elapsed_sec": 0.0
   },
   {
    "id": "gnews_self",
@@ -59,7 +60,7 @@
    "ok": true,
    "count": 12,
    "fetched": 41,
-   "elapsed_sec": 1.2
+   "elapsed_sec": 1.3
   }
  ],
  "categories": {
@@ -88,8 +89,8 @@
   "unverified": "未確認"
  },
  "counts": {
-  "total": 366,
-  "new": 1
+  "total": 369,
+  "new": 3
  },
  "unavailable_sources": [
   {
