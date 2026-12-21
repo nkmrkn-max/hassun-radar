@@ -6,7 +6,7 @@
   "nickname": "はっすん",
   "group": "なにわ男子"
  },
- "generated_at": "2026-12-21T22:27:23+09:00",
+ "generated_at": "2026-12-22T00:09:36+09:00",
  "sources": [
   {
    "id": "starto_news",
@@ -15,7 +15,7 @@
    "ok": true,
    "count": 9,
    "fetched": 10,
-   "elapsed_sec": 3.6
+   "elapsed_sec": 0.7
   },
   {
    "id": "starto_media",
@@ -24,7 +24,7 @@
    "ok": true,
    "count": 82,
    "fetched": 82,
-   "elapsed_sec": 9.9
+   "elapsed_sec": 13.6
   },
   {
    "id": "starto_live",
@@ -33,7 +33,7 @@
    "ok": true,
    "count": 2,
    "fetched": 2,
-   "elapsed_sec": 4.8
+   "elapsed_sec": 3.5
   },
   {
    "id": "youtube_naniwa",
@@ -42,25 +42,23 @@
    "ok": true,
    "count": 15,
    "fetched": 15,
-   "elapsed_sec": 0.2
+   "elapsed_sec": 0.1
   },
   {
    "id": "gnews_self",
    "name": "Googleニュース（大橋和也）",
    "reliability": "press",
-   "ok": true,
-   "count": 41,
-   "fetched": 100,
-   "elapsed_sec": 0.6
+   "ok": false,
+   "count": 0,
+   "error": "HTTP 503 Service Unavailable: https://news.google.com/rss/search?q=%22%E5%A4%A7%E6%A9%8B%E5%92%8C%E4%B9%9F%22%20when%3A14d&hl=ja&gl=JP&ceid=JP:ja"
   },
   {
    "id": "gnews_apply",
    "name": "Googleニュース（なにわ男子 応募・キャンペーン）",
    "reliability": "press",
-   "ok": true,
-   "count": 16,
-   "fetched": 42,
-   "elapsed_sec": 1.2
+   "ok": false,
+   "count": 0,
+   "error": "HTTP 503 Service Unavailable: https://news.google.com/rss/search?q=%22%E3%81%AA%E3%81%AB%E3%82%8F%E7%94%B7%E5%AD%90%22%20%28%E3%82%AD%E3%83%A3%E3%83%B3%E3%83%9A%E3%83%BC%E3%83%B3%20OR%20%E3%83%97%E3%8"
   }
  ],
  "categories": {
@@ -90,7 +88,7 @@
  },
  "counts": {
   "total": 408,
-  "new": 1
+  "new": 0
  },
  "unavailable_sources": [
   {
