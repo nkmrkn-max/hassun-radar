@@ -6,7 +6,7 @@
   "nickname": "はっすん",
   "group": "なにわ男子"
  },
- "generated_at": "2026-12-23T19:07:17+09:00",
+ "generated_at": "2026-12-23T20:01:56+09:00",
  "sources": [
   {
    "id": "starto_news",
@@ -22,9 +22,9 @@
    "name": "STARTO ENTERTAINMENT 公式スケジュール",
    "reliability": "official",
    "ok": true,
-   "count": 92,
-   "fetched": 92,
-   "elapsed_sec": 10.1
+   "count": 93,
+   "fetched": 93,
+   "elapsed_sec": 10.8
   },
   {
    "id": "starto_live",
@@ -33,7 +33,7 @@
    "ok": true,
    "count": 2,
    "fetched": 2,
-   "elapsed_sec": 3.8
+   "elapsed_sec": 3.9
   },
   {
    "id": "youtube_naniwa",
@@ -49,7 +49,7 @@
    "name": "Googleニュース（大橋和也）",
    "reliability": "press",
    "ok": true,
-   "count": 43,
+   "count": 42,
    "fetched": 100,
    "elapsed_sec": 0.7
   },
@@ -59,8 +59,8 @@
    "reliability": "press",
    "ok": true,
    "count": 5,
-   "fetched": 26,
-   "elapsed_sec": 1.2
+   "fetched": 25,
+   "elapsed_sec": 4.7
   }
  ],
  "categories": {
@@ -89,7 +89,7 @@
   "unverified": "未確認"
  },
  "counts": {
-  "total": 446,
+  "total": 447,
   "new": 1
  },
  "unavailable_sources": [
