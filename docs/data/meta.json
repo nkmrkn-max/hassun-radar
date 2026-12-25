@@ -6,7 +6,7 @@
   "nickname": "はっすん",
   "group": "なにわ男子"
  },
- "generated_at": "2026-12-25T16:31:42+09:00",
+ "generated_at": "2026-12-25T18:05:08+09:00",
  "sources": [
   {
    "id": "starto_news",
@@ -15,7 +15,7 @@
    "ok": true,
    "count": 9,
    "fetched": 10,
-   "elapsed_sec": 0.9
+   "elapsed_sec": 3.3
   },
   {
    "id": "starto_media",
@@ -24,7 +24,7 @@
    "ok": true,
    "count": 100,
    "fetched": 100,
-   "elapsed_sec": 9.4
+   "elapsed_sec": 15.5
   },
   {
    "id": "starto_live",
@@ -33,32 +33,33 @@
    "ok": true,
    "count": 2,
    "fetched": 2,
-   "elapsed_sec": 3.7
+   "elapsed_sec": 3.6
   },
   {
    "id": "youtube_naniwa",
    "name": "なにわ男子 公式YouTube",
    "reliability": "official",
-   "ok": false,
-   "count": 0,
-   "error": "HTTP 503 Service Unavailable: https://www.youtube.com/feeds/videos.xml?channel_id=UCDtVdj7sm41Ysg3XSiSUH3w"
+   "ok": true,
+   "count": 15,
+   "fetched": 15,
+   "elapsed_sec": 0.4
   },
   {
    "id": "gnews_self",
    "name": "Googleニュース（大橋和也）",
    "reliability": "press",
    "ok": true,
-   "count": 36,
+   "count": 37,
    "fetched": 100,
-   "elapsed_sec": 0.7
+   "elapsed_sec": 0.6
   },
   {
    "id": "gnews_apply",
    "name": "Googleニュース（なにわ男子 応募・キャンペーン）",
    "reliability": "press",
    "ok": true,
-   "count": 9,
-   "fetched": 22,
+   "count": 8,
+   "fetched": 21,
    "elapsed_sec": 1.2
   }
  ],
@@ -88,8 +89,8 @@
   "unverified": "未確認"
  },
  "counts": {
-  "total": 474,
-  "new": 2
+  "total": 475,
+  "new": 1
  },
  "unavailable_sources": [
   {
