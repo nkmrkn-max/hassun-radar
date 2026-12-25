@@ -6,7 +6,7 @@
   "nickname": "はっすん",
   "group": "なにわ男子"
  },
- "generated_at": "2026-12-25T14:16:02+09:00",
+ "generated_at": "2026-12-25T15:12:35+09:00",
  "sources": [
   {
    "id": "starto_news",
@@ -15,7 +15,7 @@
    "ok": true,
    "count": 9,
    "fetched": 10,
-   "elapsed_sec": 88.9
+   "elapsed_sec": 0.7
   },
   {
    "id": "starto_media",
@@ -24,7 +24,7 @@
    "ok": true,
    "count": 98,
    "fetched": 98,
-   "elapsed_sec": 38.1
+   "elapsed_sec": 13.4
   },
   {
    "id": "starto_live",
@@ -33,7 +33,7 @@
    "ok": true,
    "count": 2,
    "fetched": 2,
-   "elapsed_sec": 3.8
+   "elapsed_sec": 3.5
   },
   {
    "id": "youtube_naniwa",
@@ -48,18 +48,18 @@
    "name": "Googleニュース（大橋和也）",
    "reliability": "press",
    "ok": true,
-   "count": 33,
+   "count": 36,
    "fetched": 100,
-   "elapsed_sec": 0.7
+   "elapsed_sec": 0.6
   },
   {
    "id": "gnews_apply",
    "name": "Googleニュース（なにわ男子 応募・キャンペーン）",
    "reliability": "press",
    "ok": true,
-   "count": 9,
+   "count": 8,
    "fetched": 22,
-   "elapsed_sec": 1.1
+   "elapsed_sec": 1.3
   }
  ],
  "categories": {
