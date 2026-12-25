@@ -6,7 +6,7 @@
   "nickname": "はっすん",
   "group": "なにわ男子"
  },
- "generated_at": "2026-12-25T10:27:57+09:00",
+ "generated_at": "2026-12-25T12:08:06+09:00",
  "sources": [
   {
    "id": "starto_news",
@@ -15,16 +15,16 @@
    "ok": true,
    "count": 9,
    "fetched": 10,
-   "elapsed_sec": 4.0
+   "elapsed_sec": 1.2
   },
   {
    "id": "starto_media",
    "name": "STARTO ENTERTAINMENT 公式スケジュール",
    "reliability": "official",
    "ok": true,
-   "count": 96,
-   "fetched": 96,
-   "elapsed_sec": 13.3
+   "count": 97,
+   "fetched": 97,
+   "elapsed_sec": 13.5
   },
   {
    "id": "starto_live",
@@ -33,23 +33,22 @@
    "ok": true,
    "count": 2,
    "fetched": 2,
-   "elapsed_sec": 3.4
+   "elapsed_sec": 3.5
   },
   {
    "id": "youtube_naniwa",
    "name": "なにわ男子 公式YouTube",
    "reliability": "official",
-   "ok": true,
-   "count": 15,
-   "fetched": 15,
-   "elapsed_sec": 0.2
+   "ok": false,
+   "count": 0,
+   "error": "HTTP 503 Service Unavailable: https://www.youtube.com/feeds/videos.xml?channel_id=UCDtVdj7sm41Ysg3XSiSUH3w"
   },
   {
    "id": "gnews_self",
    "name": "Googleニュース（大橋和也）",
    "reliability": "press",
    "ok": true,
-   "count": 36,
+   "count": 35,
    "fetched": 100,
    "elapsed_sec": 0.6
   },
@@ -89,7 +88,7 @@
   "unverified": "未確認"
  },
  "counts": {
-  "total": 468,
+  "total": 470,
   "new": 2
  },
  "unavailable_sources": [
