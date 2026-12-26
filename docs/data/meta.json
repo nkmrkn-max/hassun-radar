@@ -6,7 +6,7 @@
   "nickname": "はっすん",
   "group": "なにわ男子"
  },
- "generated_at": "2026-12-27T04:50:50+09:00",
+ "generated_at": "2026-12-27T05:53:02+09:00",
  "sources": [
   {
    "id": "starto_news",
@@ -15,7 +15,7 @@
    "ok": true,
    "count": 9,
    "fetched": 10,
-   "elapsed_sec": 0.6
+   "elapsed_sec": 4.0
   },
   {
    "id": "starto_media",
@@ -24,7 +24,7 @@
    "ok": true,
    "count": 100,
    "fetched": 100,
-   "elapsed_sec": 13.2
+   "elapsed_sec": 13.1
   },
   {
    "id": "starto_live",
@@ -33,7 +33,7 @@
    "ok": true,
    "count": 2,
    "fetched": 2,
-   "elapsed_sec": 3.6
+   "elapsed_sec": 3.7
   },
   {
    "id": "youtube_naniwa",
@@ -51,7 +51,7 @@
    "ok": true,
    "count": 36,
    "fetched": 100,
-   "elapsed_sec": 0.6
+   "elapsed_sec": 0.7
   },
   {
    "id": "gnews_apply",
@@ -60,7 +60,7 @@
    "ok": true,
    "count": 11,
    "fetched": 26,
-   "elapsed_sec": 1.3
+   "elapsed_sec": 1.2
   }
  ],
  "categories": {
