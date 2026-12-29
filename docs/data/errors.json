@@ -359,6 +359,30 @@
    "source": "youtube_naniwa",
    "kind": "fetch",
    "message": "FetchError: HTTP 503 Service Unavailable: https://www.youtube.com/feeds/videos.xml?channel_id=UCDtVdj7sm41Ysg3XSiSUH3w"
+  },
+  {
+   "at": "2026-12-29T13:24:13+09:00",
+   "source": "starto_news",
+   "kind": "fetch",
+   "message": "FetchError: TimeoutError: The read operation timed out: https://starto.jp/s/p/news/list?tag=56&list%5B%5D=56&artist=56"
+  },
+  {
+   "at": "2026-12-29T13:24:13+09:00",
+   "source": "starto_media",
+   "kind": "fetch",
+   "message": "FetchError: TimeoutError: The read operation timed out: https://starto.jp/s/p/api/list/media?dy=202612&list%5B%5D=56&rw=3000"
+  },
+  {
+   "at": "2026-12-29T13:24:13+09:00",
+   "source": "starto_live",
+   "kind": "fetch",
+   "message": "FetchError: TimeoutError: The read operation timed out: https://starto.jp/s/p/live?ct=concert&list%5B%5D=56&artist=56"
+  },
+  {
+   "at": "2026-12-29T13:24:13+09:00",
+   "source": "youtube_naniwa",
+   "kind": "fetch",
+   "message": "FetchError: HTTP 503 Service Unavailable: https://www.youtube.com/feeds/videos.xml?channel_id=UCDtVdj7sm41Ysg3XSiSUH3w"
   }
  ]
 }
