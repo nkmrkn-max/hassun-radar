@@ -449,6 +449,12 @@
    "source": "youtube_naniwa",
    "kind": "fetch",
    "message": "FetchError: HTTP 503 Service Unavailable: https://www.youtube.com/feeds/videos.xml?channel_id=UCDtVdj7sm41Ysg3XSiSUH3w"
+  },
+  {
+   "at": "2027-01-02T14:57:46+09:00",
+   "source": "youtube_naniwa",
+   "kind": "fetch",
+   "message": "FetchError: HTTP 503 Service Unavailable: https://www.youtube.com/feeds/videos.xml?channel_id=UCDtVdj7sm41Ysg3XSiSUH3w"
   }
  ]
 }
